@@ -21,7 +21,9 @@
     "env:paste": "tsx scripts/secrets.ts paste",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "eval": "tsx evals/run.ts",
+    "eval:cases": "tsx evals/build-cases.ts"
   },
   "dependencies": {
     "next": "^16.5.1",

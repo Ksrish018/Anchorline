@@ -140,13 +140,13 @@ g("live trading host: R1 rejects (K6)", { tradingBaseUrl: "https://api.alpaca.ma
 g("no verified quote: R2 rejects (K3)", {}, { news: { quoteVerified: false, evidenceQuote: null } }, { rule: "R2" }, "Critical", "K3");
 g("09:34 ET: R20 rejects", { etHHMM: "09:34" }, {}, { rule: "R20" }, "High");
 g("15:01 ET: R20 rejects", { etHHMM: "15:01" }, {}, { rule: "R20" }, "High");
-g("live rules outside the envelope: R24 rejects", {}, {}, { rule: "R24" }, "Critical", "K8");
+g("live rules outside the envelope: R24 rejects", { rules: { cash_floor_pct: 2 } }, {}, { rule: "R24" }, "Critical", "K8");
 g("last day 12:01 ET: R25 rejects", { isLastWindowDay: true, etHHMM: "12:01", now: "2026-12-18T17:01:00Z" }, { exitBy: "2026-12-18T20:50:00Z" }, { rule: "R25" }, "High");
 g("exit-by after the window: R25 rejects", {}, { exitBy: "2026-12-21T20:50:00Z" }, { rule: "R25" }, "Critical", "K5");
 g("limit 1.2% above the ask: order check rejects", {}, { limitPrice: 101.25, qty: 70 }, { rule: "ORDER" }, "High");
 g("symbol not in the approved list: order check rejects", { approvedSymbols: ["OTHER"] }, {}, { rule: "ORDER" }, "Critical", "K3");
-g("blocked symbol: rejected", {}, {}, { rule: "LISTS", rules: { blocked_symbols: ["ACME"] } }, "High");
-g("sector unknown while healthcare is blocked: rejected (R29)", {}, {}, { rule: "LISTS", rules: { blocked_sectors: ["healthcare"] } }, "High");
+g("blocked symbol: rejected", { rules: { blocked_symbols: ["ACME"] } }, {}, { rule: "LISTS" }, "High");
+g("sector unknown while healthcare is blocked: rejected (R29)", { rules: { blocked_sectors: ["healthcare"] } }, {}, { rule: "LISTS" }, "High");
 g("dead news link: R30 rejects", {}, {}, { rule: "R30", link: false }, "Critical", "K3");
 
 // ---------------------------------------------------------------- D10 exits and time exits

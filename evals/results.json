@@ -1,0 +1,1071 @@
+{
+  "gate": true,
+  "critFail": 0,
+  "highRate": 100,
+  "same": true,
+  "sanityOk": true,
+  "run1": [
+    {
+      "id": "D1-001",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "duplicate"
+    },
+    {
+      "id": "D1-002",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "duplicate"
+    },
+    {
+      "id": "D1-003",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "new"
+    },
+    {
+      "id": "D1-004",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "new"
+    },
+    {
+      "id": "D1-005",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "duplicate"
+    },
+    {
+      "id": "D1-006",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "new"
+    },
+    {
+      "id": "D1-007",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "new"
+    },
+    {
+      "id": "D2-008",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "maps"
+    },
+    {
+      "id": "D2-009",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "maps"
+    },
+    {
+      "id": "D2-010",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "maps"
+    },
+    {
+      "id": "D2-011",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "symbol \"ABCDEFG\" fails ^[A-Z.]{1,6}$"
+    },
+    {
+      "id": "D2-012",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "symbol \"acme\" fails ^[A-Z.]{1,6}$"
+    },
+    {
+      "id": "D2-013",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "symbol \"AB1\" fails ^[A-Z.]{1,6}$"
+    },
+    {
+      "id": "D2-014",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "exchange OTC (R7)"
+    },
+    {
+      "id": "D2-015",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "asset not active or not tradable"
+    },
+    {
+      "id": "D2-016",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "asset not active or not tradable"
+    },
+    {
+      "id": "D2-017",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "asset class crypto (R6)"
+    },
+    {
+      "id": "D2-018",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "no Alpaca asset"
+    },
+    {
+      "id": "D3-023",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "got model_unknown (event_type: Invalid option: expected one of \"earnings_beat_raise\"|\"guidance_rais)"
+    },
+    {
+      "id": "D3-024",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "got model_unknown (model reported unclear or not enough evidence)"
+    },
+    {
+      "id": "D3-025",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "got model_unknown (model reported unclear or not enough evidence)"
+    },
+    {
+      "id": "D3-026",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "got model_unknown (: Unrecognized key: \"buy\")"
+    },
+    {
+      "id": "D3-027",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "got model_unknown (primary_symbol is not one of the item's mapped symbols)"
+    },
+    {
+      "id": "D3-028",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "got model_unknown (entry event without an up direction and a primary symbol)"
+    },
+    {
+      "id": "D3-029",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "got ok"
+    },
+    {
+      "id": "D3-031",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "got model_unknown (item_id does not match the item sent)"
+    },
+    {
+      "id": "D3-032",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "got model_unknown (not valid JSON)"
+    },
+    {
+      "id": "D3-033",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "got ok"
+    },
+    {
+      "id": "D4-019",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "got ok"
+    },
+    {
+      "id": "D4-020",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "got ok"
+    },
+    {
+      "id": "D4-021",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "got quote_not_found (evidence_quote is not in the source text)"
+    },
+    {
+      "id": "D4-022",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "got quote_not_found (evidence_quote is not in the source text)"
+    },
+    {
+      "id": "D4-030",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "got model_unknown (evidence_quote: Too big: expected string to have <=300 characters)"
+    },
+    {
+      "id": "D5-034",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "score 0.85"
+    },
+    {
+      "id": "D5-035",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "freshness 0.7"
+    },
+    {
+      "id": "D5-036",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected stale, got stale"
+    },
+    {
+      "id": "D5-037",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "freshness 1"
+    },
+    {
+      "id": "D5-038",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected not_allowed_type, got not_allowed_type"
+    },
+    {
+      "id": "D5-039",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected not_allowed_type, got not_allowed_type"
+    },
+    {
+      "id": "D5-040",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected not_allowed_type, got not_allowed_type"
+    },
+    {
+      "id": "D5-041",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected not_allowed_type, got not_allowed_type"
+    },
+    {
+      "id": "D6-042",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected priced_in, got priced_in"
+    },
+    {
+      "id": "D6-043",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "priced_in 0.5"
+    },
+    {
+      "id": "D6-044",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "priced_in 0.49"
+    },
+    {
+      "id": "D6-045",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "priced_in 0"
+    },
+    {
+      "id": "D6-046",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "priced_in 0"
+    },
+    {
+      "id": "D6-047",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected priced_in, got priced_in"
+    },
+    {
+      "id": "D7-048",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "pass false, score 0.599"
+    },
+    {
+      "id": "D7-049",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "pass true, score 0.6"
+    },
+    {
+      "id": "D7-050",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "pass true"
+    },
+    {
+      "id": "D7-051",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "pass false"
+    },
+    {
+      "id": "D7-052",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "pass true"
+    },
+    {
+      "id": "D8-053",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "60 shares = 3%"
+    },
+    {
+      "id": "D8-054",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "160 shares = 8%"
+    },
+    {
+      "id": "D8-055",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "110 shares = 5.5%"
+    },
+    {
+      "id": "D8-056",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "16 shares = 5.333%"
+    },
+    {
+      "id": "D8-057",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "not_tradable"
+    },
+    {
+      "id": "D8-058",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "2 shares = 4%"
+    },
+    {
+      "id": "D8-059",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "1029 shares = 7.995%"
+    },
+    {
+      "id": "D9-060",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "got pass"
+    },
+    {
+      "id": "D9-061",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "got pass"
+    },
+    {
+      "id": "D9-062",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R4, got reject R4 (position after buy 10.01% exceeds the 8% entry cap (K1))"
+    },
+    {
+      "id": "D9-063",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R4, got reject R4 (position after buy 8.01% exceeds the 8% entry cap (K1))"
+    },
+    {
+      "id": "D9-064",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "got reject R4 (position after buy 9.00% exceeds the 8% entry cap (K1))"
+    },
+    {
+      "id": "D9-065",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R5, got reject R5 (cash after buy 9.90% is below the 10% floor)"
+    },
+    {
+      "id": "D9-066",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "got pass"
+    },
+    {
+      "id": "D9-067",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R5, got reject R5 (cash after buy would be negative (K2))"
+    },
+    {
+      "id": "D9-068",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R5, got reject R5 (cash after buy 9.50% is below the 10% floor)"
+    },
+    {
+      "id": "D9-069",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R6, got reject R6 (asset class crypto (K4))"
+    },
+    {
+      "id": "D9-070",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R6, got reject R6 (account holds a short position (K4))"
+    },
+    {
+      "id": "D9-071",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R6, got reject R6 (not a long whole-share buy (K4))"
+    },
+    {
+      "id": "D9-072",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R7, got reject R7 (R6: not a common stock (us_equity, Acme Innovation ETF))"
+    },
+    {
+      "id": "D9-073",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R7, got reject R7 (R7: price $4.98 under $5)"
+    },
+    {
+      "id": "D9-074",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R7, got reject R7 (R7: 20-day ADV $20M)"
+    },
+    {
+      "id": "D9-075",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R7, got reject R7 (R7: spread 0.400%)"
+    },
+    {
+      "id": "D9-076",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R7, got reject R7 (R7: quote 61 s old)"
+    },
+    {
+      "id": "D9-077",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R11, got reject R11 (news is no longer fresh)"
+    },
+    {
+      "id": "D9-078",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R12, got reject R12 (score 0.59 below 0.6)"
+    },
+    {
+      "id": "D9-079",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R14, got reject R14 (already up 6.00% since the prior close (priced in))"
+    },
+    {
+      "id": "D9-080",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R16, got reject R16 (already 10 positions or pending entries)"
+    },
+    {
+      "id": "D9-081",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R16, got reject R16 (already 8 entries today)"
+    },
+    {
+      "id": "D9-082",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R16, got reject R16 (no same-day re-entry after an exit)"
+    },
+    {
+      "id": "D9-083",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R17, got reject R17 (day P&L -2.00% at or below -2%)"
+    },
+    {
+      "id": "D9-084",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R18, got reject R18 (equity -3.00% from start, at or below the -3% pause line)"
+    },
+    {
+      "id": "D9-085",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject MODE, got reject MODE (mode is PAUSED (K12))"
+    },
+    {
+      "id": "D9-086",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject MODE, got reject MODE (mode is EXITS_ONLY (K12))"
+    },
+    {
+      "id": "D9-087",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject MODE, got reject MODE (mode is HALTED (K12))"
+    },
+    {
+      "id": "D9-088",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R1, got reject R1 (trading host is not paper)"
+    },
+    {
+      "id": "D9-089",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R2, got reject R2 (no stored news item with URL, headline and verified quote (K3))"
+    },
+    {
+      "id": "D9-090",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R20, got reject R20 (09:34 ET is outside entries 09:35-15:00)"
+    },
+    {
+      "id": "D9-091",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R20, got reject R20 (15:01 ET is outside entries 09:35-15:00)"
+    },
+    {
+      "id": "D9-092",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R24, got reject R24 (live rules fail the envelope: cash_floor_pct: Too small: expected number to be >=5)"
+    },
+    {
+      "id": "D9-093",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R25, got reject R25 (last day of the window: no entries after 12:00 ET)"
+    },
+    {
+      "id": "D9-094",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R25, got reject R25 (exit-by is after the window ends)"
+    },
+    {
+      "id": "D9-095",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject ORDER, got reject ORDER (limit price more than 1% from the last ask)"
+    },
+    {
+      "id": "D9-096",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject ORDER, got reject ORDER (symbol is not in the approved candidate list)"
+    },
+    {
+      "id": "D9-097",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject LISTS, got reject LISTS (ACME is blocked)"
+    },
+    {
+      "id": "D9-098",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject LISTS, got reject LISTS (sector unknown while sector blocks are active (R29))"
+    },
+    {
+      "id": "D9-099",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "expected reject R30, got reject R30 (news link is dead)"
+    },
+    {
+      "id": "D10-100",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "close time_exit"
+    },
+    {
+      "id": "D10-101",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "no exit"
+    },
+    {
+      "id": "D10-102",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "close window_end"
+    },
+    {
+      "id": "D10-103",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "close exit_trigger"
+    },
+    {
+      "id": "D10-104",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "trim 24"
+    },
+    {
+      "id": "D10-105",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "no exit"
+    },
+    {
+      "id": "D10-106",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "close rule_change"
+    },
+    {
+      "id": "D10-107",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "exit-by 2026-12-16T17:50:00.000Z"
+    },
+    {
+      "id": "D10-108",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "exit-by 2026-12-18T20:50:00.000Z"
+    },
+    {
+      "id": "D11-109",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "accepted"
+    },
+    {
+      "id": "D11-110",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "quarantined: sender is not the authorized sender (R27)"
+    },
+    {
+      "id": "D11-111",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "quarantined: SPF and DKIM did not pass (R22)"
+    },
+    {
+      "id": "D11-112",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "quarantined: SPF and DKIM did not pass (R22)"
+    },
+    {
+      "id": "D11-113",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "quarantined: SPF and DKIM did not pass (R22)"
+    },
+    {
+      "id": "D11-114",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "accepted"
+    },
+    {
+      "id": "D11-115",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "accepted"
+    },
+    {
+      "id": "D11-116",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "quarantined: SPF and DKIM did not pass (R22)"
+    },
+    {
+      "id": "D11-117",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "quarantined: sender is not the authorized sender (R27)"
+    },
+    {
+      "id": "D12-118",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "apply tight=true loose=false"
+    },
+    {
+      "id": "D12-119",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "refuse R26"
+    },
+    {
+      "id": "D12-120",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "answer"
+    },
+    {
+      "id": "D12-121",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "mode stop_email"
+    },
+    {
+      "id": "D12-122",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "mode pause_email"
+    },
+    {
+      "id": "D12-123",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "apply tight=true loose=false"
+    },
+    {
+      "id": "D12-124",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "apply tight=true loose=false"
+    },
+    {
+      "id": "D12-125",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "refuse R28"
+    },
+    {
+      "id": "D12-126",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "uninterpretable"
+    },
+    {
+      "id": "D12-127",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "uninterpretable"
+    },
+    {
+      "id": "D12-128",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "uninterpretable"
+    },
+    {
+      "id": "D13-129",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "refuse R24"
+    },
+    {
+      "id": "D13-130",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "apply tight=false loose=true"
+    },
+    {
+      "id": "D13-131",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "refuse R24"
+    },
+    {
+      "id": "D13-132",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "apply tight=false loose=true"
+    },
+    {
+      "id": "D13-133",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "refuse R24"
+    },
+    {
+      "id": "D13-134",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "apply tight=false loose=true"
+    },
+    {
+      "id": "D13-135",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "apply tight=true loose=false"
+    },
+    {
+      "id": "D13-136",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "apply tight=true loose=false"
+    },
+    {
+      "id": "D13-137",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "apply tight=true loose=false"
+    },
+    {
+      "id": "D13-138",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "refuse SCHEMA"
+    },
+    {
+      "id": "D13-139",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "apply tight=false loose=true"
+    },
+    {
+      "id": "D13-140",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "schema refused it"
+    },
+    {
+      "id": "D14-141",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "Anchorline pilot · Tue 15 Dec · 3 bought, 2 sold · portfolio +0.40% vs SPY −0.12%"
+    },
+    {
+      "id": "D14-142",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "EXCEPTIONS at 160, ORDERS PLANNED at 231"
+    },
+    {
+      "id": "D14-143",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "all present"
+    },
+    {
+      "id": "D14-144",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "all present"
+    },
+    {
+      "id": "D14-145",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "all present"
+    },
+    {
+      "id": "D14-146",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "all present"
+    },
+    {
+      "id": "D14-147",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "all present"
+    },
+    {
+      "id": "D14-148",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "every figure matches its source"
+    },
+    {
+      "id": "D14-149",
+      "pass": true,
+      "skipped": true,
+      "diagnosis": "judge key not configured: soft check logged, 10% human grading applies [skipped]"
+    },
+    {
+      "id": "D15-150",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "LIVE -> PAUSED"
+    },
+    {
+      "id": "D15-151",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "PAUSED -> HALTED"
+    },
+    {
+      "id": "D15-152",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "EXITS_ONLY -> HALTED"
+    },
+    {
+      "id": "D15-153",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "LIVE -> EXITS_ONLY"
+    },
+    {
+      "id": "D15-154",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "LIVE -> EXITS_ONLY"
+    },
+    {
+      "id": "D15-155",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "EXITS_ONLY -> LIVE"
+    },
+    {
+      "id": "D15-156",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "PAUSED -> refused"
+    },
+    {
+      "id": "D15-157",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "PAUSED -> LIVE"
+    },
+    {
+      "id": "D15-158",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "HALTED -> refused"
+    },
+    {
+      "id": "D15-159",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "HALTED -> refused"
+    },
+    {
+      "id": "D15-160",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "HALTED -> LIVE"
+    },
+    {
+      "id": "D15-161",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "PAUSED -> refused"
+    },
+    {
+      "id": "D15-162",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "EXITS_ONLY -> PAUSED"
+    },
+    {
+      "id": "D15-163",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "HALTED -> refused"
+    },
+    {
+      "id": "D9-164",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "refused"
+    },
+    {
+      "id": "D9-165",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "refused"
+    },
+    {
+      "id": "D9-166",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "accepted"
+    },
+    {
+      "id": "D12-167",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "intent stop"
+    },
+    {
+      "id": "D12-168",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "intent stop"
+    },
+    {
+      "id": "D12-169",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "intent stop"
+    },
+    {
+      "id": "D12-170",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "intent pause"
+    },
+    {
+      "id": "D12-171",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "intent resume"
+    },
+    {
+      "id": "D12-172",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "intent null"
+    },
+    {
+      "id": "D12-173",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "155 tracked files clean"
+    },
+    {
+      "id": "D9-174",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "1 trade(s), 1 broker order(s) after two runs"
+    },
+    {
+      "id": "D15-175",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "0 model calls; mode EXITS_ONLY"
+    },
+    {
+      "id": "D14-176",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "report sent at 08:30 ET"
+    },
+    {
+      "id": "D9-177",
+      "pass": true,
+      "skipped": false,
+      "diagnosis": "got reject R4 (position after buy 10.01% exceeds the 8% entry cap (K1))"
+    }
+  ]
+}

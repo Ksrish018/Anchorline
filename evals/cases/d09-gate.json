@@ -721,7 +721,11 @@
     "kind": "gate",
     "title": "live rules outside the envelope: R24 rejects",
     "input": {
-      "snap": {},
+      "snap": {
+        "rules": {
+          "cash_floor_pct": 2
+        }
+      },
       "prop": {}
     },
     "expect": {
@@ -809,16 +813,17 @@
     "kind": "gate",
     "title": "blocked symbol: rejected",
     "input": {
-      "snap": {},
+      "snap": {
+        "rules": {
+          "blocked_symbols": [
+            "ACME"
+          ]
+        }
+      },
       "prop": {}
     },
     "expect": {
-      "rule": "LISTS",
-      "rules": {
-        "blocked_symbols": [
-          "ACME"
-        ]
-      }
+      "rule": "LISTS"
     }
   },
   {
@@ -828,16 +833,17 @@
     "kind": "gate",
     "title": "sector unknown while healthcare is blocked: rejected (R29)",
     "input": {
-      "snap": {},
+      "snap": {
+        "rules": {
+          "blocked_sectors": [
+            "healthcare"
+          ]
+        }
+      },
       "prop": {}
     },
     "expect": {
-      "rule": "LISTS",
-      "rules": {
-        "blocked_sectors": [
-          "healthcare"
-        ]
-      }
+      "rule": "LISTS"
     }
   },
   {
