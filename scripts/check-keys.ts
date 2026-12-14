@@ -29,6 +29,7 @@ const CHECK_GROUPS: Record<string, (keyof typeof ENV_GROUPS)[]> = {
   database: ["database"],
   vercel: ["vercel"],
   judge: ["judge"],
+  cronjob: [],
 };
 const selected = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 let e: Env;
@@ -235,6 +236,14 @@ const checks: Record<string, () => Promise<Result>> = {
       }
     }
     return { ok, evidence: parts.join("; ") };
+  },
+
+  async cronjob() {
+    // Setup-only key (not in the deployed env schema): read straight from .env.local.
+    const key = process.env.CRONJOB_API_KEY;
+    if (!key) return { ok: false, evidence: "CRONJOB_API_KEY missing in .env.local" };
+    const r = await http("https://api.cron-job.org/jobs", { headers: { Authorization: `Bearer ${key}` } });
+    return { ok: r.status === 200, evidence: `GET /jobs -> ${r.status}; ${r.body?.jobs?.length ?? 0} jobs exist` };
   },
 
   async vercel() {
