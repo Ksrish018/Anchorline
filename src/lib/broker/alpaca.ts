@@ -126,6 +126,11 @@ export class AlpacaPaperBroker implements Broker {
     const r = await this.call("data", `/v2/stocks/${encodeURIComponent(symbol)}/bars?timeframe=1Day&start=${start}&end=${end}&feed=sip&adjustment=raw&limit=40`, {}, 2);
     return (r?.bars ?? []).map((b: any) => ({ c: Number(b.c), v: Number(b.v) }));
   }
+  async getSessionOpen(symbol: string, day: string): Promise<number | undefined> {
+    const s = await this.call("data", `/v2/stocks/${encodeURIComponent(symbol)}/snapshot?feed=iex`, {}, 2);
+    const barDay = s?.dailyBar?.t ? etDate(new Date(s.dailyBar.t)) : undefined;
+    return barDay === day && s.dailyBar.o ? Number(s.dailyBar.o) : undefined;
+  }
   async getPositions(): Promise<Position[]> {
     const rows = await this.call("trade", "/v2/positions");
     return rows.map((p: any) => ({

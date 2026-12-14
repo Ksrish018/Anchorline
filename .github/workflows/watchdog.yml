@@ -1,0 +1,56 @@
+# Independent watchdog (PRD §3 pre-mortem, §9): every 15 minutes, check /api/health.
+# It shares no failure mode with the system (GitHub runners, not Vercel or cron-job.org).
+# On failure it opens (or comments on) one GitHub issue; GitHub emails the repo owner.
+name: watchdog
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  issues: write
+  contents: read
+
+concurrency:
+  group: watchdog
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check health
+        id: health
+        env:
+          HEALTH_URL: ${{ secrets.HEALTH_URL }}
+        run: |
+          set -u
+          if [ -z "${HEALTH_URL:-}" ]; then echo "HEALTH_URL secret missing"; echo "problem=HEALTH_URL secret missing" >> "$GITHUB_OUTPUT"; exit 0; fi
+          code=$(curl -s -o health.json -w "%{http_code}" --max-time 60 "$HEALTH_URL" || echo 000)
+          echo "HTTP $code"
+          problem=""
+          if [ "$code" = "000" ]; then problem="health endpoint unreachable"; fi
+          if [ -z "$problem" ]; then
+            status=$(jq -r '.status // "unknown"' health.json)
+            failing=$(jq -r '(.failing // []) | join(", ")' health.json)
+            stale=$(jq -r '(.stale_jobs // []) | join(", ")' health.json)
+            mode=$(jq -r '.mode // "unknown"' health.json)
+            echo "status=$status mode=$mode failing=[$failing] stale=[$stale]"
+            if [ "$status" != "ok" ]; then problem="status $status; failing: $failing"; fi
+            if [ -n "$stale" ]; then problem="${problem:+$problem; }stale jobs: $stale"; fi
+          fi
+          echo "problem=$problem" >> "$GITHUB_OUTPUT"
+
+      - name: Raise or update the alert issue
+        if: steps.health.outputs.problem != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROBLEM: ${{ steps.health.outputs.problem }}
+        run: |
+          title="Anchorline watchdog: system needs attention"
+          body="Watchdog at $(date -u +%Y-%m-%dT%H:%MZ) found: ${PROBLEM}. See /api/health and RUNBOOK.md."
+          num=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number --jq '.[0].number' || true)
+          if [ -n "$num" ]; then gh issue comment "$num" --repo "$GITHUB_REPOSITORY" --body "$body"; else gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"; fi
+          exit 1

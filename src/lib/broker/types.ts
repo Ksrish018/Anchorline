@@ -60,6 +60,8 @@ export interface Broker {
   getAsset(symbol: string): Promise<AssetInfo | undefined>;
   getQuote(symbol: string): Promise<Quote | undefined>;
   getDailyBars(symbol: string): Promise<{ c: number; v: number }[]>;
+  /** The official open of a session (daily bar open), once the session has started. */
+  getSessionOpen?(symbol: string, etDate: string): Promise<number | undefined>;
   getPositions(): Promise<Position[]>;
   getOpenOrders(): Promise<BrokerOrder[]>;
   getOrder(id: string): Promise<BrokerOrder | undefined>;

@@ -526,6 +526,19 @@ export async function monitor(ctx: JobCtx, opts: { onlyTimeExits?: boolean } = {
     out.reconciled = await reconcile(ctx, db, rules);
     if (!cal.isTradingDay(today)) return { ...out, skipped: "not a trading day" };
 
+    // PRD §3 baseline: SPY's first open of the window, logged once the window's first session has opened.
+    if (today >= s.window_start) {
+      const st = await db.one(`select spy_first_open from @system_state where id = 1`);
+      const session = cal.session(today)!;
+      if (st && st.spy_first_open === null && now >= etToUtc(today, session.open)) {
+        const open = await ctx.broker.getSessionOpen?.("SPY", today).catch(() => undefined);
+        if (open) {
+          await db.q(`update @system_state set spy_first_open = $1, spy_first_open_at = $2 where id = 1`, [open, now]);
+          await audit(db, "monitor", "system_state", 1, null, { spy_first_open: open, session: today }, "BASELINE");
+        }
+      }
+    }
+
     // A new day: set the day's starting equity and clear day-scoped causes (R17, R32).
     const account = await ctx.broker.getAccount();
     if (s.day_start_date !== today) {
