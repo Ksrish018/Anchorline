@@ -15,6 +15,7 @@ import { parseEnv, envSchema, ENV_GROUPS, EnvError, redact, type Env } from "../
 import { assertPaperRequest } from "../src/lib/paper-guard";
 import { Client } from "pg";
 import { randomBytes } from "node:crypto";
+import { strictTls } from "../src/lib/db";
 
 loadLocalEnv();
 // A named subset of checks needs only its own variables, so keys can be proven as they arrive.
@@ -221,7 +222,7 @@ const checks: Record<string, () => Promise<Result>> = {
     const parts: string[] = [];
     let ok = true;
     for (const [label, url] of [["pooled", e.DATABASE_URL], ["direct", e.DATABASE_URL_UNPOOLED]] as const) {
-      const client = new Client({ connectionString: url, connectionTimeoutMillis: TIMEOUT_MS });
+      const client = new Client({ connectionString: strictTls(url), connectionTimeoutMillis: TIMEOUT_MS });
       await client.connect();
       try {
         const one = await client.query("select 1 as one, current_setting('server_version') as v, now() as t");

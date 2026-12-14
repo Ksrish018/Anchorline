@@ -8,9 +8,9 @@ News-driven **paper** trading pilot for Anchorline Capital. A scheduled pipeline
 
 | # | Checkpoint | Status |
 | --- | --- | --- |
-| C0 | Keys and baseline | **Waiting on keys**: scripts ready (`npm run check:keys`, `npm run spy:baseline`) |
+| C0 | Keys and baseline | **Mostly done**: every service proven by `npm run check:keys`; Alpaca set to 1x margin, no shorting; SPY prior close $705.35 (11 Dec) logged. Open: Gemini paid tier, eval judge key, watchdog alert address |
 | C1 | Scaffold and secrets | **Done**: `.gitignore` first commit, `.env.example`, Zod env validation, R1 guard + tests |
-| C2 | Services connected | Not started |
+| C2 | Services connected | **Done**: [`/api/health`](https://anchorline-opal.vercel.app/api/health) on Vercel shows ok for all 9 services (Alpaca trading, market data, news, EDGAR, Gemini, Langfuse, Gmail send, Gmail read, Neon); 60 s cache; leak scan clean |
 | C3 | Data model and validation | Not started |
 | C4 | Core pipeline | Not started |
 | C5 | Email loop and reports | Not started |
@@ -29,14 +29,20 @@ npm run check:keys            # C0: proves each service works
 npm run spy:baseline          # logs SPY prior close; rerun after the first open
 npm test                      # unit tests
 npm run dev
+npx tsx scripts/run-probes.ts # C2 probes against .env.local
+npx tsx scripts/leak-scan.ts <url>...  # K11: no secret value in a public page
 ```
+
+Live: https://anchorline-opal.vercel.app · health: https://anchorline-opal.vercel.app/api/health
 
 ## Layout
 
 ```
 src/lib/env.ts           Zod schema for every PRD §0 variable; redact() for logs
 src/lib/paper-guard.ts   R1/K6 paper-only assertions (startup and per request)
-src/app/api/health       Public health route (no secrets)
+src/lib/probes.ts        C2 service probes (cheap, timed out, redacted)
+src/lib/db.ts            Neon pool, TLS verify-full
+src/app/api/health       Public health route (no secrets, 60 s cache)
 scripts/                 C0 key checks, env check, SPY baseline capture
 tests/                   Vitest unit tests (cite rule numbers)
 docs/                    PRD, setup guide, open questions
