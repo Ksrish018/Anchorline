@@ -167,6 +167,10 @@ export async function ingest(ctx: JobCtx) {
       await db.q(`select hash, headline, symbols, published_at from @news_items where published_at > $1`, [new Date(now.getTime() - 26 * 3600_000)])
     ).map((r) => ({ hash: r.hash, headline: r.headline, symbols: r.symbols, publishedAt: new Date(r.published_at) }));
     const assetCache = new Map<string, Awaited<ReturnType<typeof ctx.broker.getAsset>>>();
+    // Look up every candidate symbol in parallel (8 at a time) before the per-item loop.
+    const allSyms = [...new Set(batches.flatMap((b) => b.items.flatMap((i: any) => (i.symbols ?? []) as string[])).map((x) => x.toUpperCase()).filter((x) => TICKER_RE.test(x)))];
+    for (let i = 0; i < allSyms.length; i += 8)
+      await Promise.all(allSyms.slice(i, i + 8).map(async (sym) => assetCache.set(sym, await ctx.broker.getAsset(sym).catch(() => undefined))));
 
     for (const b of batches) {
       for (const raw of b.items) {
@@ -228,7 +232,7 @@ export async function ingest(ctx: JobCtx) {
 // ====================================================================== read + score
 export const MAX_ITEMS_PER_RUN = 60;
 
-export async function readAndScore(ctx: JobCtx, opts: { concurrency?: number } = {}) {
+export async function readAndScore(ctx: JobCtx, opts: { concurrency?: number; timeBudgetMs?: number } = {}) {
   return runJob(ctx, "read", async (db) => {
     const now = ctx.now();
     const s = await loadState(db);
@@ -257,8 +261,15 @@ export async function readAndScore(ctx: JobCtx, opts: { concurrency?: number } =
 
     const capUsd = ctx.reader.capUsd;
     let budgetHit = false;
+    // Time budget: stop starting new reads after ~3.5 minutes; the rest stay MAPPED for the next run.
+    const deadline = Date.now() + (opts.timeBudgetMs ?? 210_000);
+    let deferred = 0;
     const work = async (it: (typeof queue)[number]) => {
       if (budgetHit) return;
+      if (Date.now() > deadline) {
+        deferred++;
+        return;
+      }
       const r = await readEvent(
         { id: String(it.id), publishedAt: new Date(it.published_at), source: it.source, publisher: it.publisher ?? undefined, symbols: it.symbols, headline: it.headline, summary: it.summary ?? "", body: it.body_excerpt ?? "" },
         {
@@ -283,7 +294,7 @@ export async function readAndScore(ctx: JobCtx, opts: { concurrency?: number } =
     const conc = opts.concurrency ?? 6;
     for (let i = 0; i < queue.length; i += conc) await Promise.all(queue.slice(i, i + conc).map(work));
     if (budgetHit) await applyMode(ctx, db, { kind: "budget_hit", detail: `daily model budget $${capUsd} reached (R32)` });
-    return out;
+    return { ...out, deferred };
   });
 }
 

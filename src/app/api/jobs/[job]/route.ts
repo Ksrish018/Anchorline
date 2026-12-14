@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { env, redact } from "@/lib/env";
 import { passcodeMatches } from "@/lib/validation";
 import { liveCtx } from "@/lib/jobs/live";
@@ -33,12 +33,26 @@ export async function POST(req: Request, { params }: { params: Promise<{ job: st
   if (!passcodeMatches(given, e.CRON_SECRET)) return NextResponse.json({ error: "unauthorised" }, { status: 401 });
   const run = JOBS[job as keyof typeof JOBS];
   if (!run) return NextResponse.json({ error: `unknown job ${job}` }, { status: 404 });
+  // Answer at once (the scheduler times out at 30 s), then run the job after the response, within maxDuration.
+  // ?wait=1 runs it inline and returns the result (used by scripts and tests).
+  const wait = new URL(req.url).searchParams.get("wait") === "1";
   const t0 = Date.now();
-  try {
-    const result = await run(liveCtx());
-    return NextResponse.json({ job, ok: true, ms: Date.now() - t0, result });
-  } catch (err) {
-    // Jobs fail closed: no new orders on an error. The heartbeat records the error for the watchdog.
-    return NextResponse.json({ job, ok: false, ms: Date.now() - t0, error: redact(String((err as Error).message)) }, { status: 500 });
+  const work = async () => {
+    try {
+      const result = await run(liveCtx());
+      return { job, ok: true, ms: Date.now() - t0, result };
+    } catch (err) {
+      // Jobs fail closed: no new orders on an error. The heartbeat records the error for the watchdog.
+      return { job, ok: false, ms: Date.now() - t0, error: redact(String((err as Error).message)) };
+    }
+  };
+  if (wait) {
+    const r = await work();
+    return NextResponse.json(r, { status: r.ok ? 200 : 500 });
   }
+  after(async () => {
+    const r = await work();
+    if (!r.ok) console.error(`job ${job} failed: ${r.error}`);
+  });
+  return NextResponse.json({ job, accepted: true }, { status: 202 });
 }

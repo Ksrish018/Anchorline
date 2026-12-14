@@ -17,7 +17,7 @@ export class LlmError extends Error {
 }
 
 export function geminiClient(apiKey: string, f: typeof fetch = fetch): LlmClient {
-  return async ({ model, system, user, timeoutMs = 25_000 }) => {
+  return async ({ model, system, user, timeoutMs = 20_000 }) => {
     const t0 = Date.now();
     let r: Response;
     try {

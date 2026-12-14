@@ -5,7 +5,7 @@ loadLocalEnv();
 async function main() {
   const job = process.argv[2] ?? "ingest";
   const base = process.env.APP_BASE_URL!.replace(/\/$/, "");
-  const r = await fetch(`${base}/api/jobs/${job}`, { method: "POST", headers: { "x-cron-secret": process.env.CRON_SECRET! } });
+  const r = await fetch(`${base}/api/jobs/${job}?wait=1`, { method: "POST", headers: { "x-cron-secret": process.env.CRON_SECRET! } });
   const text = await r.text();
   console.log(`${job} -> HTTP ${r.status}`);
   console.log(text.length > 1500 ? text.slice(0, 1500) + "…" : text);
