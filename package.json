@@ -18,7 +18,9 @@
     "spy:baseline": "tsx scripts/capture-spy-baseline.ts",
     "env": "tsx scripts/secrets.ts",
     "gmail:token": "tsx scripts/gmail-token.ts",
-    "env:paste": "tsx scripts/secrets.ts paste"
+    "env:paste": "tsx scripts/secrets.ts paste",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:seed": "tsx scripts/seed.ts"
   },
   "dependencies": {
     "next": "^16.5.1",
