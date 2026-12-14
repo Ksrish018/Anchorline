@@ -52,6 +52,25 @@ switch (cmd) {
     }
     break;
   }
+  case "pull-db": {
+    // Neon is provisioned through Vercel: pull its env to a temp file, copy only the DB URLs, delete the file.
+    const tmp = ".env.vercel-pull";
+    const r = spawnSync("vercel", ["env", "pull", tmp, "--environment=development", "--yes"], { stdio: "ignore", shell: true });
+    if (r.status !== 0) throw new Error("vercel env pull failed");
+    try {
+      const src = require("node:fs").readFileSync(tmp, "utf8") as string;
+      for (const n of ["DATABASE_URL", "DATABASE_URL_UNPOOLED"]) {
+        const m = new RegExp(`^${n}=(.*)$`, "m").exec(src);
+        const v = m?.[1]?.trim().replace(/^"|"$/g, "");
+        if (!v) throw new Error(`${n} not in Vercel env`);
+        write(n, v);
+        console.log(`${n} set from Vercel (${v.length} chars)`);
+      }
+    } finally {
+      require("node:fs").rmSync(tmp, { force: true });
+    }
+    break;
+  }
   case "gen": {
     const m = read();
     if (!m.get("CRON_SECRET")) {
@@ -97,6 +116,6 @@ switch (cmd) {
     break;
   }
   default:
-    console.log("usage: npm run env -- status | set NAME[=value]... | gen | push-vercel | push-github");
+    console.log("usage: npm run env -- status | set NAME[=value]... | pull-db | gen | push-vercel | push-github");
     process.exit(cmd ? 1 : 0);
 }

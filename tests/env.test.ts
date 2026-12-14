@@ -19,10 +19,8 @@ const valid: Record<string, string> = {
   GMAIL_REFRESH_TOKEN: "refresh-token",
   REPORT_TO: "squad_1@pg27.mesaschool.co",
   AUTHORIZED_SENDER: "squad_1@pg27.mesaschool.co",
-  SUPABASE_URL: "https://abc.supabase.co",
-  SUPABASE_ANON_KEY: "anon-key",
-  SUPABASE_SERVICE_ROLE_KEY: "service-role-key",
-  DATABASE_URL: "postgresql://u:p@host:6543/postgres",
+  DATABASE_URL: "postgresql://u:p@ep-x-pooler.aws.neon.tech/neondb?sslmode=require",
+  DATABASE_URL_UNPOOLED: "postgresql://u:p@ep-x.aws.neon.tech/neondb?sslmode=require",
   CRON_SECRET: "x".repeat(40),
   ADMIN_PASSCODE: "passcode-123",
   APP_BASE_URL: "https://anchorline.example.app",
@@ -59,6 +57,10 @@ describe("env validation (C1)", () => {
 
   it("treats empty placeholders as missing", () => {
     expect(() => parseEnv({ ...valid, GEMINI_API_KEY: "" })).toThrow(/GEMINI_API_KEY: missing/);
+  });
+
+  it("requires TLS on database URLs", () => {
+    expect(() => parseEnv({ ...valid, DATABASE_URL: "postgresql://u:p@h/db" })).toThrow(/DATABASE_URL: must require TLS/);
   });
 
   it("refuses a live Alpaca URL (R1)", () => {

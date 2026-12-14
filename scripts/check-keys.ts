@@ -25,7 +25,7 @@ const CHECK_GROUPS: Record<string, (keyof typeof ENV_GROUPS)[]> = {
   gemini: ["gemini"],
   langfuse: ["langfuse"],
   gmail: ["gmail"],
-  supabase: ["supabase"],
+  database: ["database"],
   vercel: ["vercel"],
   judge: ["judge"],
 };
@@ -195,24 +195,25 @@ const checks: Record<string, () => Promise<Result>> = {
     return { ok: hasScopes && list.status === 200 && sendOk, evidence: parts.join("; ") };
   },
 
-  async supabase() {
-    const client = new Client({ connectionString: e.DATABASE_URL, ssl: { rejectUnauthorized: false }, connectionTimeoutMillis: TIMEOUT_MS });
-    await client.connect();
-    try {
-      const one = await client.query("select 1 as one");
-      const ext = await client.query("select extname from pg_extension where extname in ('pg_cron','pg_net')");
-      const names = ext.rows.map((r) => r.extname).sort();
-      const rest = await http(`${e.SUPABASE_URL.replace(/\/$/, "")}/rest/v1/`, {
-        headers: { apikey: e.SUPABASE_ANON_KEY },
-      });
-      const ok = one.rows[0]?.one === 1 && names.includes("pg_cron") && names.includes("pg_net");
-      return {
-        ok,
-        evidence: `select 1 -> ${one.rows[0]?.one}; extensions: ${names.join(", ") || "none"}${ok ? "" : " | ACTION NEEDED: enable pg_cron and pg_net"}; REST -> ${rest.status}`,
-      };
-    } finally {
-      await client.end();
+  async database() {
+    const parts: string[] = [];
+    let ok = true;
+    for (const [label, url] of [["pooled", e.DATABASE_URL], ["direct", e.DATABASE_URL_UNPOOLED]] as const) {
+      const client = new Client({ connectionString: url, connectionTimeoutMillis: TIMEOUT_MS });
+      await client.connect();
+      try {
+        const one = await client.query("select 1 as one, current_setting('server_version') as v, now() as t");
+        ok &&= one.rows[0]?.one === 1;
+        parts.push(`${label}: select 1 -> ${one.rows[0]?.one} (Postgres ${one.rows[0]?.v})`);
+        if (label === "direct") {
+          const ext = await client.query("select name from pg_available_extensions where name in ('pg_cron','pg_net') order by 1");
+          parts.push(`available extensions: ${ext.rows.map((r) => r.name).join(", ") || "none of pg_cron/pg_net"}`);
+        }
+      } finally {
+        await client.end();
+      }
     }
+    return { ok, evidence: parts.join("; ") };
   },
 
   async vercel() {

@@ -20,6 +20,12 @@ const httpsUrl = z
     }
   }, "must be an https URL");
 const email = z.string().trim().min(1, "missing").regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "must be an email address");
+const pgUrl = z
+  .string()
+  .trim()
+  .min(1, "missing")
+  .regex(/^postgres(ql)?:\/\//, "must be a postgres:// connection string")
+  .refine((v) => /sslmode=(require|verify-full)/.test(v), "must require TLS (sslmode=require)");
 const posNumber = z.coerce.number().positive("must be a positive number");
 
 export const ENV_GROUPS = {
@@ -35,7 +41,7 @@ export const ENV_GROUPS = {
     "REPORT_TO",
     "AUTHORIZED_SENDER",
   ],
-  supabase: ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY", "DATABASE_URL"],
+  database: ["DATABASE_URL", "DATABASE_URL_UNPOOLED"],
   vercel: ["CRON_SECRET", "ADMIN_PASSCODE", "APP_BASE_URL"],
   judge: ["JUDGE_API_KEY", "JUDGE_BASE_URL", "JUDGE_MODEL"],
 } as const;
@@ -76,15 +82,9 @@ export const envSchema = z.object({
   GMAIL_REFRESH_TOKEN: secret,
   REPORT_TO: email,
   AUTHORIZED_SENDER: email,
-  // 7 Supabase
-  SUPABASE_URL: httpsUrl,
-  SUPABASE_ANON_KEY: secret,
-  SUPABASE_SERVICE_ROLE_KEY: secret,
-  DATABASE_URL: z
-    .string()
-    .trim()
-    .min(1, "missing")
-    .regex(/^postgres(ql)?:\/\//, "must be a postgres:// connection string"),
+  // 7 Neon Postgres (replaces Supabase, docs/OPEN_QUESTIONS.md #7)
+  DATABASE_URL: pgUrl, // pooled: app routes and jobs
+  DATABASE_URL_UNPOOLED: pgUrl, // direct: migrations and session-level work
   // 8 Vercel / app
   CRON_SECRET: z.string().trim().min(32, "must be at least 32 characters"),
   ADMIN_PASSCODE: z.string().trim().min(8, "must be at least 8 characters"),
@@ -145,9 +145,8 @@ export function redact(text: string, e: Partial<Env> = cached ?? {}): string {
     "LANGFUSE_SECRET_KEY",
     "GMAIL_CLIENT_SECRET",
     "GMAIL_REFRESH_TOKEN",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_ANON_KEY",
     "DATABASE_URL",
+    "DATABASE_URL_UNPOOLED",
     "CRON_SECRET",
     "ADMIN_PASSCODE",
     "JUDGE_API_KEY",

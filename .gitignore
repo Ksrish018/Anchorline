@@ -32,3 +32,10 @@ Thumbs.db
 !.vscode/extensions.json
 .idea/
 *.log
+
+.vercel
+.env*
+
+# Any other env file (e.g. vercel env pull output)
+.env*
+!.env.example
