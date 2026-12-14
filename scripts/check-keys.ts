@@ -252,6 +252,9 @@ const checks: Record<string, () => Promise<Result>> = {
   },
 
   async judge() {
+    if (!e.JUDGE_API_KEY || !e.JUDGE_BASE_URL || !e.JUDGE_MODEL)
+      return { ok: false, evidence: "JUDGE_API_KEY / JUDGE_BASE_URL / JUDGE_MODEL not set (offline eval only; needed by C9)" };
+    const judgeModel = e.JUDGE_MODEL;
     const r = await http(`${e.JUDGE_BASE_URL.replace(/\/$/, "")}/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${e.JUDGE_API_KEY}` },
@@ -263,7 +266,7 @@ const checks: Record<string, () => Promise<Result>> = {
       }),
     });
     const verdict = String(r.body?.choices?.[0]?.message?.content ?? "").trim();
-    const modelFamilyOk = !/gemini|gemma/i.test(e.JUDGE_MODEL);
+    const modelFamilyOk = !/gemini|gemma/i.test(judgeModel);
     return {
       ok: r.status === 200 && /PASS|FAIL/i.test(verdict) && modelFamilyOk,
       evidence: `-> ${r.status} verdict="${verdict.slice(0, 20)}"${modelFamilyOk ? "" : " | judge must not be a Gemini-family model"}`,

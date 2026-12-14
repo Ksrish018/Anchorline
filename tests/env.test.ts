@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseEnv, EnvError, ENV_GROUPS, redact } from "@/lib/env";
+import { parseEnv, EnvError, ENV_GROUPS, RUNTIME_GROUPS, evalEnvSchema, redact } from "@/lib/env";
 
 const valid: Record<string, string> = {
   ALPACA_KEY_ID: "PKTESTKEYID000",
@@ -38,8 +38,8 @@ describe("env validation (C1)", () => {
     expect(e.PILOT_START_EQUITY).toBe(100000);
   });
 
-  it("every grouped variable is required", () => {
-    for (const name of Object.values(ENV_GROUPS).flat()) {
+  it("every runtime variable is required", () => {
+    for (const name of Object.values(RUNTIME_GROUPS).flat()) {
       const { [name]: _drop, ...rest } = valid;
       expect(() => parseEnv(rest), name).toThrow(EnvError);
     }
@@ -51,8 +51,16 @@ describe("env validation (C1)", () => {
       expect.unreachable();
     } catch (e) {
       const names = (e as EnvError).problems.map((p) => p.name);
-      expect(names).toEqual(expect.arrayContaining(Object.values(ENV_GROUPS).flat()));
+      expect(names).toEqual(expect.arrayContaining(Object.values(RUNTIME_GROUPS).flat()));
     }
+  });
+
+  it("the deployed app does not need the offline judge, the eval harness does", () => {
+    const { JUDGE_API_KEY: _a, JUDGE_BASE_URL: _b, JUDGE_MODEL: _c, ...runtime } = valid;
+    expect(() => parseEnv(runtime)).not.toThrow();
+    expect(evalEnvSchema.safeParse(runtime).success).toBe(false);
+    expect(evalEnvSchema.safeParse(valid).success).toBe(true);
+    expect(ENV_GROUPS.judge).toHaveLength(3);
   });
 
   it("treats empty placeholders as missing", () => {

@@ -89,10 +89,10 @@ export const envSchema = z.object({
   CRON_SECRET: z.string().trim().min(32, "must be at least 32 characters"),
   ADMIN_PASSCODE: z.string().trim().min(8, "must be at least 8 characters"),
   APP_BASE_URL: httpsUrl,
-  // 10 Eval judge (offline only)
-  JUDGE_API_KEY: secret,
-  JUDGE_BASE_URL: httpsUrl,
-  JUDGE_MODEL: secret,
+  // 10 Eval judge: offline only, never needed by the deployed app (see evalEnvSchema)
+  JUDGE_API_KEY: secret.optional(),
+  JUDGE_BASE_URL: httpsUrl.optional(),
+  JUDGE_MODEL: secret.optional(),
   // Non-secret defaults
   TZ_MARKET: z.string().default("America/New_York"),
   TZ_PEOPLE: z.string().default("Asia/Kolkata"),
@@ -101,6 +101,13 @@ export const envSchema = z.object({
 });
 
 export type Env = z.infer<typeof envSchema>;
+
+/** The eval harness (C9) additionally requires the judge. */
+export const evalEnvSchema = envSchema.required({ JUDGE_API_KEY: true, JUDGE_BASE_URL: true, JUDGE_MODEL: true });
+export const RUNTIME_GROUPS = Object.fromEntries(Object.entries(ENV_GROUPS).filter(([g]) => g !== "judge")) as Omit<
+  typeof ENV_GROUPS,
+  "judge"
+>;
 
 export class EnvError extends Error {
   constructor(public readonly problems: { name: string; message: string }[]) {
