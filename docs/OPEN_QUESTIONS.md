@@ -4,7 +4,7 @@ PRD §0 rule 5: when the PRD is silent, choose the safer option and log it here.
 
 | # | Date | Question | Decision taken (safer default) | Needs |
 | --- | --- | --- | --- | --- |
-| 1 | 2026-12-14 | GitHub repo `Ksrish018/Anchorline` is **public**; PRD §0 item 9 says private | Nothing secret is committed (`.gitignore` first, names-only `.env.example`, redaction in scripts). Recommend switching to private unless the course requires public | Builder decision |
+| 1 | 2026-12-14 | GitHub repo `Ksrish018/Anchorline` is **public**; PRD §0 item 9 says private | **Decided 2026-12-14: stays public** (builder). Consequence: nothing secret may ever be committed; `.gitignore` first, names-only `.env.example`, redaction in scripts, and a secret scan before every push (K11) | Resolved |
 | 2 | 2026-12-14 | R13 allows fractional shares; §6 sizing requires whole shares for brackets | Whole shares only; skip as `not_tradable` if one share > 8% of equity | None (PRD §6 is explicit) |
 | 3 | 2026-12-14 | Portkey has been moving from "virtual keys" to provider slugs | C0 check uses the `x-portkey-virtual-key` header as the PRD names it; if Portkey rejects it, switch to the provider-slug form and keep the same budget limit | Verify at C0 |
 | 4 | 2026-12-14 | The test window starts today (Mon 14 Dec); the first open is 20:00 IST, before the system can be LIVE | Window-agnostic per the pre-build analysis: go LIVE at the first open after C9; R25 completion schedule uses `window_end` (18 Dec) and shortens holds. SPY baseline still captured at the 14 Dec open by `npm run spy:baseline` | Builder to confirm the window end date |
