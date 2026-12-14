@@ -11,24 +11,46 @@
  * It never changes Alpaca account settings; it only reports them.
  */
 import { loadLocalEnv } from "./load-local-env";
-import { parseEnv, EnvError, redact, type Env } from "../src/lib/env";
+import { parseEnv, envSchema, ENV_GROUPS, EnvError, redact, type Env } from "../src/lib/env";
 import { assertPaperRequest } from "../src/lib/paper-guard";
 import { Client } from "pg";
 
 loadLocalEnv();
+// A named subset of checks needs only its own variables, so keys can be proven as they arrive.
+const CHECK_GROUPS: Record<string, (keyof typeof ENV_GROUPS)[]> = {
+  alpaca: ["alpaca"],
+  marketdata: ["alpaca"],
+  news: ["alpaca"],
+  sec: ["sec"],
+  gemini: ["gemini"],
+  langfuse: ["langfuse"],
+  gmail: ["gmail"],
+  supabase: ["supabase"],
+  vercel: ["vercel"],
+  judge: ["judge"],
+};
+const selected = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 let e: Env;
 try {
   e = parseEnv();
 } catch (err) {
-  if (err instanceof EnvError) {
-    console.error(err.message + "\n\nC0 needs every key first. Fill .env.local and rerun.");
+  if (!(err instanceof EnvError)) throw err;
+  const needed = new Set<string>(
+    selected.length ? selected.flatMap((c) => (CHECK_GROUPS[c] ?? []).flatMap((g) => [...ENV_GROUPS[g]])) : [],
+  );
+  const blocking = selected.length ? err.problems.filter((p) => needed.has(p.name)) : err.problems;
+  if (blocking.length) {
+    console.error(new EnvError(blocking).message + "\n\nFill these in .env.local and rerun.");
     process.exit(1);
   }
-  throw err;
+  const partial = envSchema
+    .partial()
+    .parse(Object.fromEntries(Object.entries(process.env).filter(([k, v]) => v && needed.has(k))));
+  e = { PILOT_START_EQUITY: 100000, TZ_MARKET: "America/New_York", TZ_PEOPLE: "Asia/Kolkata", DAILY_MODEL_BUDGET_USD: 5, ...partial } as Env;
 }
 
 type Result = { ok: boolean; evidence: string };
-const TIMEOUT_MS = 15_000;
+const TIMEOUT_MS = 45_000;
 
 async function http(url: string, init: RequestInit = {}): Promise<{ status: number; body: any; text: string }> {
   const res = await fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
@@ -224,8 +246,7 @@ const MANUAL = [
 ];
 
 async function main() {
-  const wanted = process.argv.slice(2).filter((a) => !a.startsWith("--"));
-  const names = wanted.length ? wanted : Object.keys(checks);
+  const names = selected.length ? selected : Object.keys(checks);
   let failures = 0;
   for (const name of names) {
     const fn = checks[name];
