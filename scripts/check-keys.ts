@@ -14,6 +14,7 @@ import { loadLocalEnv } from "./load-local-env";
 import { parseEnv, envSchema, ENV_GROUPS, EnvError, redact, type Env } from "../src/lib/env";
 import { assertPaperRequest } from "../src/lib/paper-guard";
 import { Client } from "pg";
+import { randomBytes } from "node:crypto";
 
 loadLocalEnv();
 // A named subset of checks needs only its own variables, so keys can be proven as they arrive.
@@ -142,24 +143,44 @@ const checks: Record<string, () => Promise<Result>> = {
   },
 
   async langfuse() {
-    const id = `c0-check-${Date.now()}`;
-    const auth = Buffer.from(`${e.LANGFUSE_PUBLIC_KEY}:${e.LANGFUSE_SECRET_KEY}`).toString("base64");
-    const r = await http(`${e.LANGFUSE_HOST.replace(/\/$/, "")}/api/public/ingestion`, {
+    // Langfuse v4 retired /api/public/ingestion (410); traces go to the OpenTelemetry endpoint.
+    const host = e.LANGFUSE_HOST.replace(/\/$/, "");
+    const auth = `Basic ${Buffer.from(`${e.LANGFUSE_PUBLIC_KEY}:${e.LANGFUSE_SECRET_KEY}`).toString("base64")}`;
+    const p = await http(`${host}/api/public/projects`, { headers: { Authorization: auth } });
+    const project = (p.body?.data ?? []).map((x: any) => x.name).join(",");
+    const now = BigInt(Date.now()) * 1_000_000n;
+    const traceId = randomBytes(16).toString("hex");
+    const t = await http(`${host}/api/public/otel/v1/traces`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Basic ${auth}` },
+      headers: { Authorization: auth, "Content-Type": "application/json" },
       body: JSON.stringify({
-        batch: [
+        resourceSpans: [
           {
-            id: `${id}-evt`,
-            type: "trace-create",
-            timestamp: new Date().toISOString(),
-            body: { id, name: "c0-key-check", timestamp: new Date().toISOString(), metadata: { checkpoint: "C0" } },
+            resource: { attributes: [{ key: "service.name", value: { stringValue: "anchorline-pilot" } }] },
+            scopeSpans: [
+              {
+                scope: { name: "c0-check" },
+                spans: [
+                  {
+                    traceId,
+                    spanId: randomBytes(8).toString("hex"),
+                    name: "c0-key-check",
+                    kind: 1,
+                    startTimeUnixNano: String(now),
+                    endTimeUnixNano: String(now + 1_000_000n),
+                    attributes: [{ key: "langfuse.trace.name", value: { stringValue: "c0-key-check" } }],
+                  },
+                ],
+              },
+            ],
           },
         ],
       }),
     });
-    const ok = (r.status === 200 || r.status === 207) && (r.body?.errors?.length ?? 0) === 0;
-    return { ok, evidence: `ingestion -> ${r.status}; trace id ${id} should appear in Langfuse` };
+    return {
+      ok: p.status === 200 && t.status === 200,
+      evidence: `auth -> ${p.status} project=${project || "?"}; otel trace -> ${t.status}; trace ${traceId} should appear in Langfuse`,
+    };
   },
 
   async gmail() {
