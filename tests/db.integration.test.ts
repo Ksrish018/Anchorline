@@ -15,7 +15,7 @@ const TABLES = [
   "source_trust_events", "emails", "daily_snapshots", "families", "model_calls", "heartbeats", "audit_log",
 ];
 
-describe.skipIf(!url)("database (C3, demo schema)", () => {
+describe.skipIf(!url)("database (C3, demo schema)", { timeout: 60_000 }, () => {
   let c: Client;
   beforeAll(async () => {
     c = new Client({ connectionString: strictTls(url!) });

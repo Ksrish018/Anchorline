@@ -12,7 +12,7 @@ News-driven **paper** trading pilot for Anchorline Capital. A scheduled pipeline
 | C1 | Scaffold and secrets | **Done**: `.gitignore` first commit, `.env.example`, Zod env validation, R1 guard + tests |
 | C2 | Services connected | **Done**: [`/api/health`](https://anchorline-opal.vercel.app/api/health) on Vercel shows ok for all 9 services (Alpaca trading, market data, news, EDGAR, Gemini, Langfuse, Gmail send, Gmail read, Neon); 60 s cache; leak scan clean |
 | C3 | Data model and validation | **Done**: 14 tables in `public` (live) and `demo`, RLS on all, DB-level checks (no trade without news, 20% size ceiling, append-only audit log); seed: rules v1, 14 sample families (10,000 units), trust priors, SPY baseline; validation module + 113 passing tests |
-| C4 | Core pipeline | Not started |
+| C4 | Core pipeline | **Done**: ingest (Alpaca News + EDGAR) → dedupe → Gemini event reader → score → risk gate → bracket orders → exits/trims → trust → mode machine; simulated broker + Alpaca paper adapter; job routes behind `CRON_SECRET`; 68 rule tests (R1–R34) + 10-step simulated day on a throwaway schema; 191 tests total |
 | C5 | Email loop and reports | Not started |
 | C6 | Front end and demo mode | Not started |
 | C7 | Live paper loop | Not started |
@@ -47,6 +47,12 @@ src/lib/db.ts            Neon pool, TLS verify-full
 src/app/api/health       Public health route (no secrets, 60 s cache)
 src/lib/rules.ts         Rule set schema, v1 defaults, R24 envelope, tighten/loosen map
 src/lib/validation.ts    PRD §6 input validation (news, ticker, model output, email, order, admin)
+src/lib/pipeline/         Pure decision logic: score, sizing, universe, gate, exits, mode, trust, NAV, dedupe
+src/lib/broker/          Broker interface, simulated broker (tests/demo), Alpaca paper adapter
+src/lib/ingest/          Alpaca News, SEC EDGAR (8-K/6-K + EX-99 text), SIC sectors
+src/lib/llm/             Gemini client, event reader (prompt v1), Langfuse OTLP traces
+src/lib/jobs/            Lease-locked jobs: ingest, read, entries, monitor, time-exits, eod
+src/app/api/jobs/[job]   Job routes (POST, CRON_SECRET): ingest, preopen, cycle, entries, monitor, time-exits, eod
 db/migrations/           SQL migrations, applied to public and demo
 db/seed-data.ts          Sample families, trust priors, pilot window
 scripts/                 C0 key checks, env check, SPY baseline capture
