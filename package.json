@@ -15,7 +15,9 @@
     "test:watch": "vitest",
     "check:env": "tsx scripts/check-env.ts",
     "check:keys": "tsx scripts/check-keys.ts",
-    "spy:baseline": "tsx scripts/capture-spy-baseline.ts"
+    "spy:baseline": "tsx scripts/capture-spy-baseline.ts",
+    "env": "tsx scripts/secrets.ts",
+    "gmail:token": "tsx scripts/gmail-token.ts"
   },
   "dependencies": {
     "next": "^16.5.1",
