@@ -29,6 +29,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       <p className="mt-2 max-w-2xl text-[16px] text-ink-muted">
         What it will not do: go all in on the hottest stock. No position above 10%, cash never below 10%, every holding sold within 3 trading days, everything sold at −5%.
       </p>
+      <p className="mt-5">
+        <Link href="/tour" className="inline-block rounded-lg bg-accent px-4 py-2 text-[15px] font-semibold text-[#0F2A44]">
+          Take the 7-stop guided tour →
+        </Link>
+        <span className="ml-3 text-[14px] text-ink-muted">about 3 minutes, on demo data</span>
+      </p>
       {o && (
         <p className="mt-4 flex flex-wrap items-center gap-3 text-[14px]">
           <Status word={o.mode} /> <span className="tnum">Portfolio <Pct v={o.returnPct} /> · SPY <Pct v={o.spyReturnPct} /> · completed {o.completed} of 20</span>
@@ -53,7 +59,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         ))}
       </div>
       <p className="mt-8 text-[14px]">
-        <Link href="/demo" className="underline">Demo mode</Link> replays a whole trading day in minutes on recorded news and a simulated broker.
+        <Link href="/tour" className="underline">Guided tour</Link> · <Link href="/demo" className="underline">Demo mode</Link> replays a whole trading day in minutes on recorded news and a simulated broker.
         {" "}<Link href="/api/health" className="underline">System health</Link> · <Link href="/privacy" className="underline">Privacy</Link>
       </p>
     </main>

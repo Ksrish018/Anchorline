@@ -15,6 +15,7 @@ What it will not do: go all in on the hottest stock. No position above 10%, cash
 | Karthik, investment head | https://anchorline-opal.vercel.app/desk | Is it running and inside the rules? Why was each trade made? Did it follow my email? |
 | Family point of contact (Family 07, sample) | https://anchorline-opal.vercel.app/family | Is our money safe? |
 | Mr Anand, owner | https://anchorline-opal.vercel.app/brief | Are we up? |
+| **Guided tour** (start here) | https://anchorline-opal.vercel.app/tour | Seven stops: the problem, then each reader's question answered on the live page |
 | Demo mode | https://anchorline-opal.vercel.app/demo | A whole trading day replayed in about two minutes |
 | Health | https://anchorline-opal.vercel.app/api/health | Services, mode, heartbeats, kill counters (no secrets) |
 

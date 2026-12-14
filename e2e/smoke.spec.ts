@@ -19,6 +19,7 @@ const pages = [
   { path: "/family?demo=1", must: ["DEMO DATA", "Your family's share"] },
   { path: "/brief?demo=1", must: ["DEMO DATA", "Board brief"] },
   { path: "/demo", must: ["Demo mode", "Run a demo day"] },
+  { path: "/tour", must: ["Stop 1 of 7", "Two analyst-hours before every US open", "Next →"] },
 ];
 
 for (const p of pages) {
@@ -47,4 +48,14 @@ test("the family page fits a phone screen", async ({ page }) => {
   await expect(page.getByText("Your family's share")).toBeInViewport();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
+});
+
+test("the guided tour walks all seven stops with a live preview", async ({ page }) => {
+  await page.goto("/tour");
+  for (let n = 1; n <= 7; n++) {
+    await expect(page.getByText(`Stop ${n} of 7`)).toBeVisible();
+    await expect(page.locator("iframe")).toHaveCount(1);
+    if (n < 7) await page.getByRole("button", { name: "Next →" }).click();
+  }
+  await expect(page.getByRole("link", { name: "Replay a demo day →" })).toBeVisible();
 });
