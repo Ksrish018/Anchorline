@@ -283,6 +283,19 @@ export async function readAndScore(ctx: JobCtx, opts: { concurrency?: number; ti
         inc(out, "budget_stopped");
         return;
       }
+      if (!r.ok && r.code === "transient") {
+        // Both models were unavailable (timeout, 429, 5xx): keep the item MAPPED for the next run, at most 3 runs.
+        const row = await db.one(
+          `update @news_items set score_parts = coalesce(score_parts, '{}'::jsonb) || jsonb_build_object('read_attempts', coalesce((score_parts->>'read_attempts')::int, 0) + 1), updated_at = now()
+           where id = $1 returning (score_parts->>'read_attempts')::int n`,
+          [it.id],
+        );
+        if ((row?.n ?? 3) >= 3) {
+          await setSkipped(db, it.id, "model_unknown", `model unavailable on 3 runs: ${r.detail}`, { prompt_version: r.promptVersion });
+          inc(out, "model_unknown");
+        } else inc(out, "retry_later");
+        return;
+      }
       if (!r.ok) {
         await setSkipped(db, it.id, r.code, r.detail, { prompt_version: r.promptVersion });
         out[r.code] = (out[r.code] ?? 0) + 1;

@@ -74,11 +74,11 @@ export type ReaderDeps = {
 
 export type ReadOutcome =
   | { ok: true; reading: EventReading; model: string; promptVersion: string }
-  | { ok: false; code: "model_unknown" | "quote_not_found" | "budget"; detail: string; promptVersion: string };
+  | { ok: false; code: "model_unknown" | "quote_not_found" | "budget" | "transient"; detail: string; promptVersion: string };
 
 export async function readEvent(item: ReaderItem, d: ReaderDeps): Promise<ReadOutcome> {
   const { user, sourceText } = buildEventUser(item);
-  let lastFail: { code: "model_unknown" | "quote_not_found"; detail: string } = { code: "model_unknown", detail: "no attempt" };
+  let lastFail: { code: "model_unknown" | "quote_not_found" | "transient"; detail: string } = { code: "model_unknown", detail: "no attempt" };
 
   for (const model of [d.models.primary, d.models.fallback]) {
     // R32: check the cap before every call, so one item can never push spend past it by more than one call.
@@ -111,7 +111,8 @@ export async function readEvent(item: ReaderItem, d: ReaderDeps): Promise<ReadOu
     } catch (e) {
       const msg = e instanceof LlmError ? e.message : `unexpected: ${(e as Error).message}`;
       await d.record({ step: "event_reader", model, promptVersion: EVENT_PROMPT_VERSION, refId: item.id, tokensIn: 0, tokensOut: 0, costUsd: 0, latencyMs: Date.now() - startedAt.getTime(), ok: false, error: msg });
-      lastFail = { code: "model_unknown", detail: msg };
+      // Timeouts, 429 and 5xx are capacity, not a reading: the job may try the item again later.
+      lastFail = { code: e instanceof LlmError && e.transient ? "transient" : "model_unknown", detail: msg };
     }
   }
   return { ok: false, ...lastFail, promptVersion: EVENT_PROMPT_VERSION }; // R29: unknown means no trade
