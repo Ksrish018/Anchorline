@@ -9,12 +9,15 @@
  * Until the database exists (C3), this file is the baseline of record; C3 seeds it into system_state.
  */
 import { loadLocalEnv } from "./load-local-env";
-import { parseEnv } from "../src/lib/env";
+import { envSchema } from "../src/lib/env";
 import { assertPaperRequest } from "../src/lib/paper-guard";
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 
 loadLocalEnv();
-const e = parseEnv();
+// Needs only the Alpaca variables, so the baseline can be captured before every other key exists.
+const e = envSchema
+  .pick({ ALPACA_KEY_ID: true, ALPACA_SECRET_KEY: true, ALPACA_BASE_URL: true, ALPACA_DATA_URL: true, TZ_MARKET: true, TZ_PEOPLE: true })
+  .parse(process.env);
 const headers = { "APCA-API-KEY-ID": e.ALPACA_KEY_ID, "APCA-API-SECRET-KEY": e.ALPACA_SECRET_KEY };
 const FILE = "baseline/spy-baseline.json";
 
@@ -37,13 +40,17 @@ async function main() {
   const now = new Date().toISOString();
   const out: Record<string, unknown> = { ...prev, symbol: "SPY", feed: "iex", updated_at_utc: now };
 
-  if (!prev.prior_close) {
-    out.prior_close = snap.prevDailyBar?.c;
-    out.prior_close_bar_utc = snap.prevDailyBar?.t;
+  // Bar timestamps are midnight ET in UTC; compare them as ET dates.
+  const etDate = (iso?: string) => (iso ? new Intl.DateTimeFormat("en-CA", { timeZone: e.TZ_MARKET }).format(new Date(iso)) : undefined);
+  const dailyBarDay = etDate(snap.dailyBar?.t);
+  const todayEt = etDate(new Date().toISOString());
+  // Prior close = the last session that ended before today. Before today's open, the latest daily bar IS that session.
+  const priorBar = dailyBarDay === todayEt ? snap.prevDailyBar : snap.dailyBar;
+  if (!prev.prior_close || prev.prior_close_session_et !== etDate(priorBar?.t)) {
+    out.prior_close = priorBar?.c;
+    out.prior_close_session_et = etDate(priorBar?.t);
+    delete out.prior_close_bar_utc;
   }
-  // The daily bar's open is the session open once the market is (or was) open today.
-  const dailyBarDay = snap.dailyBar?.t?.slice(0, 10);
-  const todayEt = new Intl.DateTimeFormat("en-CA", { timeZone: e.TZ_MARKET }).format(new Date());
   if (!prev.first_open && clock.is_open && dailyBarDay === todayEt) {
     out.first_open = snap.dailyBar.o;
     out.first_open_session_et = todayEt;
