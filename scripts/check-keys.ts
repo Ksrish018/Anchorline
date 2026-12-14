@@ -7,7 +7,7 @@
  *
  * Prints pass/fail per service with non-secret evidence only (K11).
  * Read-only except: Gmail sends one test mail to GMAIL_ADDRESS itself, and
- * Langfuse/Portkey/Gemini/judge each receive one tiny test call.
+ * Langfuse/Gemini/judge each receive one tiny test call.
  * It never changes Alpaca account settings; it only reports them.
  */
 import { loadLocalEnv } from "./load-local-env";
@@ -119,29 +119,6 @@ const checks: Record<string, () => Promise<Result>> = {
     return { ok: allOk, evidence: results.join("; ") };
   },
 
-  async portkey() {
-    const r = await http("https://api.portkey.ai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-portkey-api-key": e.PORTKEY_API_KEY,
-        "x-portkey-virtual-key": e.PORTKEY_VIRTUAL_KEY_GEMINI,
-        "x-portkey-trace-id": `c0-check-${Date.now()}`,
-      },
-      body: JSON.stringify({
-        model: e.GEMINI_MODEL_PRIMARY,
-        temperature: 0,
-        max_tokens: 20,
-        messages: [{ role: "user", content: "Reply with the single word OK." }],
-      }),
-    });
-    const reply = String(r.body?.choices?.[0]?.message?.content ?? "").trim();
-    return {
-      ok: r.status === 200 && reply.length > 0,
-      evidence: `-> ${r.status}${reply ? ` reply="${reply.slice(0, 20)}"` : ` ${String(r.body?.error?.message ?? "").slice(0, 120)}`}; confirm it appears in Portkey logs`,
-    };
-  },
-
   async langfuse() {
     const id = `c0-check-${Date.now()}`;
     const auth = Buffer.from(`${e.LANGFUSE_PUBLIC_KEY}:${e.LANGFUSE_SECRET_KEY}`).toString("base64");
@@ -243,7 +220,7 @@ const checks: Record<string, () => Promise<Result>> = {
 
 const MANUAL = [
   "GitHub watchdog: repo secrets HEALTH_URL, CRON_SECRET, WATCHDOG_ALERT_TO are verified at C7 when the workflow first runs.",
-  "Gemini budget alert and Portkey daily budget limit: confirm in each dashboard (not visible through the API).",
+  "Gemini budget alert: confirm in Google Cloud Billing (not visible through the API). The $5/day hard cap is enforced in code (R32).",
 ];
 
 async function main() {

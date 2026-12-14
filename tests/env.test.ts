@@ -10,8 +10,6 @@ const valid: Record<string, string> = {
   GEMINI_API_KEY: "gemini-test-key",
   GEMINI_MODEL_PRIMARY: "gemini-flash-primary",
   GEMINI_MODEL_FALLBACK: "gemini-flash-fallback",
-  PORTKEY_API_KEY: "portkey-test-key",
-  PORTKEY_VIRTUAL_KEY_GEMINI: "vk-test",
   LANGFUSE_PUBLIC_KEY: "pk-lf-test",
   LANGFUSE_SECRET_KEY: "sk-lf-test",
   LANGFUSE_HOST: "https://cloud.langfuse.com",

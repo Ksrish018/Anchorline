@@ -26,7 +26,6 @@ export const ENV_GROUPS = {
   alpaca: ["ALPACA_KEY_ID", "ALPACA_SECRET_KEY", "ALPACA_BASE_URL", "ALPACA_DATA_URL"],
   sec: ["SEC_USER_AGENT"],
   gemini: ["GEMINI_API_KEY", "GEMINI_MODEL_PRIMARY", "GEMINI_MODEL_FALLBACK"],
-  portkey: ["PORTKEY_API_KEY", "PORTKEY_VIRTUAL_KEY_GEMINI"],
   langfuse: ["LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY", "LANGFUSE_HOST"],
   gmail: [
     "GMAIL_ADDRESS",
@@ -66,9 +65,6 @@ export const envSchema = z.object({
   GEMINI_API_KEY: secret,
   GEMINI_MODEL_PRIMARY: secret,
   GEMINI_MODEL_FALLBACK: secret,
-  // 4 Portkey
-  PORTKEY_API_KEY: secret,
-  PORTKEY_VIRTUAL_KEY_GEMINI: secret,
   // 5 Langfuse
   LANGFUSE_PUBLIC_KEY: secret,
   LANGFUSE_SECRET_KEY: secret,
@@ -146,8 +142,6 @@ export function redact(text: string, e: Partial<Env> = cached ?? {}): string {
     "ALPACA_KEY_ID",
     "ALPACA_SECRET_KEY",
     "GEMINI_API_KEY",
-    "PORTKEY_API_KEY",
-    "PORTKEY_VIRTUAL_KEY_GEMINI",
     "LANGFUSE_SECRET_KEY",
     "GMAIL_CLIENT_SECRET",
     "GMAIL_REFRESH_TOKEN",
