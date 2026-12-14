@@ -16,7 +16,7 @@ import { etDate, etHHMM, etToUtc, TradingCalendar } from "../time";
 import { BrokerError, OPEN_STATUSES, type BrokerOrder } from "../broker/types";
 
 // ====================================================================== job runner
-export type JobName = "ingest" | "read" | "entries" | "monitor" | "time-exits" | "eod";
+export type JobName = "ingest" | "read" | "entries" | "monitor" | "time-exits" | "eod" | "email" | "report";
 export type JobResult = { job: JobName; ran: boolean; skipped?: string; summary: Record<string, unknown> };
 
 /**
@@ -36,6 +36,7 @@ export async function runJob(ctx: JobCtx, job: JobName, fn: (db: Db) => Promise<
   );
   if (!got) return { job, ran: false, skipped: "another run holds the lease", summary: {} };
   try {
+    await activatePendingRules(db, ctx.now());
     const summary = await fn(db);
     await db.q(`update @heartbeats set last_run_at = now(), last_ok_at = now(), last_error = null, runs = runs + 1, lease_until = null, lease_owner = null where job = $1 and lease_owner = $2`, [job, owner]);
     return { job, ran: true, summary };
@@ -56,7 +57,7 @@ const inc = (o: Record<string, number>, k: string) => {
 };
 
 // ====================================================================== shared state
-type State = {
+export type State = {
   mode: Mode;
   mode_reason: string;
   mode_reason_code: string | null;
@@ -69,7 +70,24 @@ type State = {
   news_feed_last_ok: Date | null;
 };
 
-async function loadState(db: Db): Promise<State> {
+/**
+ * R23: a deferred version (a loosening asked for "next session") becomes live
+ * once its effective time passes. Only a version newer than the live one can
+ * activate, so a later tightening is never undone by an older pending change.
+ */
+export async function activatePendingRules(db: Db, now: Date) {
+  const pending = await db.one(
+    `select max(version) v from @rule_versions where effective_at <= $1 and version > (select rule_version from @system_state where id = 1)`,
+    [now],
+  );
+  if (pending?.v) {
+    const before = await db.one(`select rule_version from @system_state where id = 1`);
+    await db.q(`update @system_state set rule_version = $1, updated_at = now() where id = 1`, [pending.v]);
+    await audit(db, "rules", "system_state", 1, before, { rule_version: pending.v, activated: "effective time reached" }, "R23");
+  }
+}
+
+export async function loadState(db: Db): Promise<State> {
   const s = await db.one(
     `select mode, mode_reason, mode_reason_code, equity_start::float, day_start_equity::float, day_start_date::text,
             rule_version, window_start::text, window_end::text, news_feed_last_ok from @system_state where id = 1`,
@@ -77,13 +95,13 @@ async function loadState(db: Db): Promise<State> {
   if (!s) throw new Error("system_state missing: run db:seed");
   return s;
 }
-async function loadRules(db: Db, version: number): Promise<RuleSet> {
+export async function loadRules(db: Db, version: number): Promise<RuleSet> {
   const r = await db.one(`select rules from @rule_versions where version = $1`, [version]);
   return ruleSetSchema.parse(r.rules); // a corrupted rule row fails closed
 }
 
 const calCache = new Map<string, { at: number; cal: TradingCalendar }>();
-async function calendar(ctx: JobCtx, s: State): Promise<TradingCalendar> {
+export async function calendar(ctx: JobCtx, s: State): Promise<TradingCalendar> {
   const key = `${ctx.broker.kind}:${s.window_start}:${s.window_end}`;
   const hit = calCache.get(key);
   if (hit && Date.now() - hit.at < 3600_000) return hit.cal;
@@ -97,7 +115,7 @@ export function clearCalendarCache() {
   calCache.clear();
 }
 
-async function spentTodayUsd(db: Db, now: Date): Promise<number> {
+export async function spentTodayUsd(db: Db, now: Date): Promise<number> {
   const r = await db.one(`select coalesce(sum(cost_usd), 0)::float s from @model_calls where at >= $1`, [etToUtc(etDate(now), "00:00")]);
   return r.s;
 }
@@ -269,7 +287,7 @@ export async function readAndScore(ctx: JobCtx, opts: { concurrency?: number } =
   });
 }
 
-async function recordCall(db: Db, c: CallRecord, at: Date) {
+export async function recordCall(db: Db, c: CallRecord | (Omit<CallRecord, "step"> & { step: "email_reader" }), at: Date) {
   await db.q(
     `insert into @model_calls (step, model, prompt_version, ref_id, tokens_in, tokens_out, cost_usd, latency_ms, ok, error, trace_id, at)
      values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
@@ -799,6 +817,8 @@ export async function eod(ctx: JobCtx) {
       if (await applyTrust(db, it.source_key, it.category ?? "news", outcomeDelta(r, sr, "shadow_outcome"), String(it.id))) shadows++;
     }
 
+    // PRD §11 Q2: logs keep ids, not email bodies, beyond 30 days.
+    await db.q(`update @emails set body_excerpt = null where body_excerpt is not null and received_at < $1`, [new Date(now.getTime() - 30 * 86_400_000)]);
     const counts = await db.one(
       `select count(*) filter (where entry_at >= $1)::int opened, count(*) filter (where exit_at >= $1)::int closed, count(*) filter (where state = 'CLOSED')::int completed from @trades`,
       [dayStart],

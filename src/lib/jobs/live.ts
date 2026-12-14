@@ -7,6 +7,7 @@ import { fetchNews } from "../ingest/alpaca-news";
 import { fetchFilings } from "../ingest/edgar";
 import { secSectorLookup } from "../ingest/sector";
 import { checkLink } from "../links";
+import { GmailClient } from "../mail/gmail";
 import type { JobCtx } from "./context";
 
 /** The production job context: Alpaca paper, Gemini, Langfuse, real feeds, schema "public". */
@@ -29,6 +30,9 @@ export function liveCtx(): JobCtx {
     },
     checkLink: (url) => checkLink(url),
     sectorOf: secSectorLookup(e.SEC_USER_AGENT),
+    mail: new GmailClient(e),
+    addresses: { self: e.GMAIL_ADDRESS, authorizedSender: e.AUTHORIZED_SENDER, reportTo: e.REPORT_TO, alertTo: process.env.WATCHDOG_ALERT_TO || undefined },
+    dashboardUrl: `${e.APP_BASE_URL.replace(/\/$/, "")}/desk`,
     log: (line) => console.log(line),
   };
 }

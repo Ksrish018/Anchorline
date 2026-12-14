@@ -3,6 +3,7 @@ import { env, redact } from "@/lib/env";
 import { passcodeMatches } from "@/lib/validation";
 import { liveCtx } from "@/lib/jobs/live";
 import { ingest, readAndScore, entries, monitor, eod } from "@/lib/jobs/pipeline";
+import { emailJob, reportJob } from "@/lib/jobs/mail-jobs";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -12,7 +13,6 @@ export const maxDuration = 300;
  * Scheduled job routes (PRD §9). Each needs CRON_SECRET (header
  * "x-cron-secret" or "Authorization: Bearer"). The scheduler (cron-job.org)
  * calls them; every job is lease-locked and safe to run twice.
- * The email and report jobs arrive at C5.
  */
 const JOBS = {
   ingest: (c: ReturnType<typeof liveCtx>) => ingest(c),
@@ -22,6 +22,8 @@ const JOBS = {
   monitor: (c: ReturnType<typeof liveCtx>) => monitor(c),
   "time-exits": (c: ReturnType<typeof liveCtx>) => monitor(c, { onlyTimeExits: true }),
   eod: (c: ReturnType<typeof liveCtx>) => eod(c),
+  email: (c: ReturnType<typeof liveCtx>) => emailJob(c),
+  report: (c: ReturnType<typeof liveCtx>) => reportJob(c),
 } as const;
 
 export async function POST(req: Request, { params }: { params: Promise<{ job: string }> }) {

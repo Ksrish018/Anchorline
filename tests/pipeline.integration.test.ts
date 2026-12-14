@@ -13,6 +13,7 @@ import { etToUtc } from "@/lib/time";
 import { dbFor, type JobCtx } from "@/lib/jobs/context";
 import { ingest, readAndScore, entries, monitor, eod, applyMode, clearCalendarCache } from "@/lib/jobs/pipeline";
 import type { LlmClient } from "@/lib/llm/gemini";
+import { FakeMail } from "@/lib/mail/fake";
 
 config({ path: ".env.local", quiet: true });
 const url = process.env.DATABASE_URL_UNPOOLED;
@@ -109,6 +110,9 @@ describe.skipIf(!url)("pipeline end to end (simulated broker, throwaway schema)"
       },
       checkLink: async () => true,
       sectorOf: async () => undefined,
+      mail: new FakeMail(),
+      addresses: { self: "pilot@example.com", authorizedSender: "karthik@example.com", reportTo: "karthik@example.com" },
+      dashboardUrl: "https://example.app/desk",
       log: () => {},
     };
   }, 60_000);

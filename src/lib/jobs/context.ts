@@ -4,6 +4,7 @@ import type { ReaderDeps } from "../llm/event-reader";
 import type { NewsCandidate } from "../ingest/alpaca-news";
 import type { FilingCandidate } from "../ingest/edgar";
 import { SCHEMA_RE } from "./schema-name";
+import type { MailClient } from "../mail/types";
 
 /**
  * Everything a job needs, injected so the same code runs live (Alpaca paper,
@@ -22,6 +23,9 @@ export type JobCtx = {
   };
   checkLink: (url: string) => Promise<boolean>;
   sectorOf: (symbol: string) => Promise<string | undefined>;
+  mail: MailClient;
+  addresses: { self: string; authorizedSender: string; reportTo: string; alertTo?: string };
+  dashboardUrl: string;
   log: (line: string) => void;
 };
 
