@@ -1,0 +1,274 @@
+{
+  "title": "Anchorline news-driven paper-trading pilot: explainer",
+  "fps": 30,
+  "transition": 0.4,
+  "background": "#0B1622",
+  "baseUrl": "https://anchorline-opal.vercel.app",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "outDir": "footage",
+  "cursorColor": "rgba(209,174,98,0.9)",
+  "voice": {
+    "engine": "edge-tts",
+    "name": "en-IN-PrabhatNeural",
+    "rate": "-2%"
+  },
+  "music": "music/pad.mp3",
+  "musicGain": 0.18,
+  "captions": {
+    "burn": true,
+    "font": "Inter",
+    "size": 44,
+    "text": "#E8EDF2",
+    "box": "#0B1622"
+  },
+  "scenes": [
+    {
+      "id": "s01-title",
+      "source": "html",
+      "html": "scenes/01-title.html",
+      "minSeconds": 6,
+      "narration": "This is the Anchorline pilot. It trades one hundred thousand dollars of paper money on the day's news, and every trade can be checked."
+    },
+    {
+      "id": "s02-problem",
+      "source": "html",
+      "html": "scenes/02-problem.html",
+      "minSeconds": 8,
+      "narration": "Anchorline, a family office for fourteen families, pays an analyst two hours before every US open. That is about five hundred hours a year, with no written reason for any trade."
+    },
+    {
+      "id": "s03-solution",
+      "source": "html",
+      "html": "scenes/03-solution.html",
+      "minSeconds": 8,
+      "narration": "So the pilot reads company news and SEC filings every five minutes. An AI reads each item, and code scores, sizes and gates every order."
+    },
+    {
+      "id": "s04-desk",
+      "source": "app",
+      "frame": true,
+      "maxSpeed": 1.5,
+      "narration": "Karthik, the investment head, opens the audit desk. The first sentence answers his question, and every limit is drawn as a line he can see.",
+      "steps": [
+        {
+          "type": "goto",
+          "url": "/desk?demo=1"
+        },
+        {
+          "type": "waitFor",
+          "selector": "text=Running and inside the rules?"
+        },
+        {
+          "type": "pause",
+          "ms": 1800
+        },
+        {
+          "type": "hover",
+          "selector": "text=Largest position"
+        },
+        {
+          "type": "pause",
+          "ms": 1500
+        }
+      ]
+    },
+    {
+      "id": "s05-evidence",
+      "source": "app",
+      "frame": true,
+      "zoom": {
+        "x": 0.4,
+        "y": 0.35
+      },
+      "narration": "Every trade carries its evidence: the headline, a working link, the exact sentence the model quoted, the score, and each rule check it passed.",
+      "steps": [
+        {
+          "type": "goto",
+          "url": "/desk/trades?demo=1"
+        },
+        {
+          "type": "waitFor",
+          "selector": "text=Why was each trade made?"
+        },
+        {
+          "type": "pause",
+          "ms": 900
+        },
+        {
+          "type": "click",
+          "selector": "a[href^='/desk/trades/AL-1215-001']"
+        },
+        {
+          "type": "waitFor",
+          "selector": "text=Score breakdown (R12)"
+        },
+        {
+          "type": "pause",
+          "ms": 1800
+        },
+        {
+          "type": "scroll",
+          "y": 560
+        },
+        {
+          "type": "pause",
+          "ms": 1800
+        }
+      ]
+    },
+    {
+      "id": "s06-logic",
+      "source": "html",
+      "html": "scenes/06-logic.html",
+      "minSeconds": 10,
+      "narration": "The model only reads. Code checks that its quote is really in the article, scores it, sizes it between three and eight percent, and the risk gate has the last word on money."
+    },
+    {
+      "id": "s07-signals",
+      "source": "app",
+      "frame": true,
+      "narration": "Every news item ends with one reason. Duplicates, stale news and stories already priced in are skipped, and the skips still teach each source's trust score.",
+      "steps": [
+        {
+          "type": "goto",
+          "url": "/desk/signals?demo=1"
+        },
+        {
+          "type": "waitFor",
+          "selector": "text=What did it skip?"
+        },
+        {
+          "type": "pause",
+          "ms": 1500
+        },
+        {
+          "type": "click",
+          "selector": "a[href*='reason=priced_in']"
+        },
+        {
+          "type": "pause",
+          "ms": 1800
+        }
+      ]
+    },
+    {
+      "id": "s08-rules",
+      "source": "app",
+      "frame": true,
+      "narration": "Karthik changes rules by email. 'Max five percent per stock' became rule version two, and positions were trimmed. An injected email was quarantined, with no reply.",
+      "steps": [
+        {
+          "type": "goto",
+          "url": "/desk/rules?demo=1"
+        },
+        {
+          "type": "waitFor",
+          "selector": "text=Version history"
+        },
+        {
+          "type": "hover",
+          "selector": "text=Version 2"
+        },
+        {
+          "type": "pause",
+          "ms": 2200
+        },
+        {
+          "type": "hover",
+          "selector": "text=Did it follow my email?"
+        },
+        {
+          "type": "pause",
+          "ms": 2400
+        }
+      ]
+    },
+    {
+      "id": "s09-safeguards",
+      "source": "html",
+      "html": "scenes/09-safeguards.html",
+      "minSeconds": 9,
+      "narration": "Some rules no email can loosen: ten percent per stock, cash never below ten percent, out within three trading days, and a full halt at minus five percent."
+    },
+    {
+      "id": "s10-family",
+      "source": "app",
+      "frame": true,
+      "narration": "Each family sees its share in plain words, with every protection shown beside today's real value.",
+      "steps": [
+        {
+          "type": "goto",
+          "url": "/family?demo=1"
+        },
+        {
+          "type": "waitFor",
+          "selector": "text=How your money is protected"
+        },
+        {
+          "type": "pause",
+          "ms": 1200
+        },
+        {
+          "type": "scroll",
+          "y": 520
+        },
+        {
+          "type": "pause",
+          "ms": 1600
+        }
+      ]
+    },
+    {
+      "id": "s11-brief",
+      "source": "app",
+      "frame": true,
+      "narration": "Mr Anand wanted to go all in on the hottest stock. His brief answers 'are we up?' in one sentence, and shows what the system did with the day's biggest news.",
+      "steps": [
+        {
+          "type": "goto",
+          "url": "/brief?demo=1"
+        },
+        {
+          "type": "waitFor",
+          "selector": "text=Board brief"
+        },
+        {
+          "type": "pause",
+          "ms": 2000
+        },
+        {
+          "type": "scroll",
+          "y": 700
+        },
+        {
+          "type": "pause",
+          "ms": 1800
+        }
+      ]
+    },
+    {
+      "id": "s12-proof",
+      "source": "html",
+      "html": "scenes/12-proof.html",
+      "minSeconds": 8,
+      "narration": "Before going live, one hundred and seventy-seven eval cases ran twice. Zero critical failures, and two hundred thirty-four tests green."
+    },
+    {
+      "id": "s13-built",
+      "source": "html",
+      "html": "scenes/13-built.html",
+      "minSeconds": 8,
+      "narration": "It runs unattended on Vercel and Neon, on the market clock, with an independent watchdog. A STOP email works without any AI at all."
+    },
+    {
+      "id": "s14-close",
+      "source": "html",
+      "html": "scenes/14-close.html",
+      "minSeconds": 6,
+      "narration": "Many small, news-tied trades, never all in. Take the tour at anchorline-opal dot vercel dot app."
+    }
+  ]
+}

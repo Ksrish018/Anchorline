@@ -1,0 +1,1 @@
+So the pilot reads company news and SEC filings every five minutes. An AI reads each item, and code scores, sizes and gates every order.

@@ -1,0 +1,1 @@
+Every news item ends with one reason. Duplicates, stale news and stories already priced in are skipped, and the skips still teach each source's trust score.

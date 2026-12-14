@@ -1,0 +1,1 @@
+Every trade carries its evidence: the headline, a working link, the exact sentence the model quoted, the score, and each rule check it passed.

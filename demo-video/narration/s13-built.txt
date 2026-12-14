@@ -1,0 +1,1 @@
+It runs unattended on Vercel and Neon, on the market clock, with an independent watchdog. A STOP email works without any AI at all.

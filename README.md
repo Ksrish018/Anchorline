@@ -16,6 +16,7 @@ What it will not do: go all in on the hottest stock. No position above 10%, cash
 | Family point of contact (Family 07, sample) | https://anchorline-opal.vercel.app/family | Is our money safe? |
 | Mr Anand, owner | https://anchorline-opal.vercel.app/brief | Are we up? |
 | **Guided tour** (start here) | https://anchorline-opal.vercel.app/tour | Seven stops: the problem, then each reader's question answered on the live page |
+| Demo video (2 min 56 s) | [`docs/demo-video/anchorline-demo.mp4`](docs/demo-video/anchorline-demo.mp4) with captions (`.srt`) | The problem, the features, the logic and the safeguards, filmed in demo mode |
 | Demo mode | https://anchorline-opal.vercel.app/demo | A whole trading day replayed in about two minutes |
 | Health | https://anchorline-opal.vercel.app/api/health | Services, mode, heartbeats, kill counters (no secrets) |
 
@@ -92,7 +93,6 @@ docs/                   PRD, setup, open questions and decisions, design audit, 
 
 - **Gemini is on the free tier.** Most live reads time out or return 503; items are retried up to three runs, then skipped. The system stays safe, but few trades get through until billing is linked on the Google Cloud project (OPEN_QUESTIONS #21).
 - **Eval judge key** (OpenRouter or Groq) is not set: the one soft check (report tone) is logged as skipped.
-- **Demo video** (hand-off pack) is not recorded yet.
 - **Vercel GitHub app** is not installed, so deploys run from the CLI (`vercel deploy --prod`).
 
 ## Owners

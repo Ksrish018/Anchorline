@@ -1,0 +1,203 @@
+1
+00:00:00,300 --> 00:00:02,525
+This is the Anchorline pilot.
+
+2
+00:00:02,575 --> 00:00:06,620
+It trades one hundred thousand dollars of paper money
+
+3
+00:00:06,670 --> 00:00:08,440
+on the day's news,
+
+4
+00:00:08,490 --> 00:00:11,170
+and every trade can be checked.
+
+5
+00:00:11,820 --> 00:00:15,135
+Anchorline, a family office for fourteen families,
+
+6
+00:00:15,185 --> 00:00:19,462
+pays an analyst two hours before every US open.
+
+7
+00:00:19,512 --> 00:00:23,309
+That is about five hundred hours a year,
+
+8
+00:00:23,359 --> 00:00:26,674
+with no written reason for any trade.
+
+9
+00:00:27,324 --> 00:00:31,845
+So the pilot reads company news and SEC filings
+
+10
+00:00:31,895 --> 00:00:33,368
+every five minutes.
+
+11
+00:00:33,418 --> 00:00:37,431
+An AI reads each item, and code scores,
+
+12
+00:00:37,481 --> 00:00:39,970
+sizes and gates every order.
+
+13
+00:00:40,620 --> 00:00:44,372
+Karthik, the investment head, opens the audit desk.
+
+14
+00:00:44,422 --> 00:00:47,223
+The first sentence answers his question,
+
+15
+00:00:47,273 --> 00:00:51,500
+and every limit is drawn as a line he
+
+16
+00:00:51,550 --> 00:00:52,450
+can see.
+
+17
+00:00:53,100 --> 00:00:56,193
+Every trade carries its evidence: the headline,
+
+18
+00:00:56,243 --> 00:01:00,234
+a working link, the exact sentence the model quoted,
+
+19
+00:01:00,284 --> 00:01:03,826
+the score, and each rule check it passed.
+
+20
+00:01:04,476 --> 00:01:06,142
+The model only reads.
+
+21
+00:01:06,192 --> 00:01:10,004
+Code checks that its quote is really in the
+
+22
+00:01:10,054 --> 00:01:13,866
+article, scores it, sizes it between three and eight
+
+23
+00:01:13,916 --> 00:01:17,728
+percent, and the risk gate has the last word
+
+24
+00:01:17,778 --> 00:01:18,586
+on money.
+
+25
+00:01:19,236 --> 00:01:22,733
+Every news item ends with one reason.
+
+26
+00:01:22,783 --> 00:01:27,294
+Duplicates, stale news and stories already priced in are
+
+27
+00:01:27,344 --> 00:01:31,855
+skipped, and the skips still teach each source's trust
+
+28
+00:01:31,905 --> 00:01:32,362
+score.
+
+29
+00:01:33,012 --> 00:01:35,565
+Karthik changes rules by email.
+
+30
+00:01:35,615 --> 00:01:40,251
+'Max five percent per stock' became rule version two,
+
+31
+00:01:40,301 --> 00:01:42,333
+and positions were trimmed.
+
+32
+00:01:42,383 --> 00:01:46,498
+An injected email was quarantined, with no reply.
+
+33
+00:01:47,148 --> 00:01:49,803
+Some rules no email can loosen:
+
+34
+00:01:49,853 --> 00:01:53,861
+ten percent per stock, cash never below ten percent,
+
+35
+00:01:53,911 --> 00:01:56,115
+out within three trading days,
+
+36
+00:01:56,165 --> 00:01:59,722
+and a full halt at minus five percent.
+
+37
+00:02:00,372 --> 00:02:04,378
+Each family sees its share in plain words,
+
+38
+00:02:04,428 --> 00:02:08,434
+with every protection shown beside today's real value.
+
+39
+00:02:09,084 --> 00:02:12,706
+Mr Anand wanted to go all in on the
+
+40
+00:02:12,756 --> 00:02:13,522
+hottest stock.
+
+41
+00:02:13,572 --> 00:02:17,194
+His brief answers 'are we up?' in one sentence,
+
+42
+00:02:17,244 --> 00:02:20,866
+and shows what the system did with the day's
+
+43
+00:02:20,916 --> 00:02:21,682
+biggest news.
+
+44
+00:02:22,332 --> 00:02:27,207
+Before going live, one hundred and seventy-seven eval cases
+
+45
+00:02:27,257 --> 00:02:28,301
+ran twice.
+
+46
+00:02:28,351 --> 00:02:33,226
+Zero critical failures, and two hundred thirty-four tests green.
+
+47
+00:02:33,876 --> 00:02:37,361
+It runs unattended on Vercel and Neon,
+
+48
+00:02:37,411 --> 00:02:41,401
+on the market clock, with an independent watchdog.
+
+49
+00:02:41,451 --> 00:02:45,946
+A STOP email works without any AI at all.
+
+50
+00:02:46,596 --> 00:02:50,452
+Many small, news-tied trades, never all in.
+
+51
+00:02:50,502 --> 00:02:55,474
+Take the tour at anchorline-opal dot vercel dot app.
