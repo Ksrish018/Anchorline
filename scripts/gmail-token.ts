@@ -31,7 +31,7 @@ const authUrl =
     redirect_uri: REDIRECT,
     response_type: "code",
     access_type: "offline",
-    prompt: "consent",
+    prompt: "consent select_account",
     scope: "https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/gmail.modify",
     state,
   });
@@ -67,9 +67,8 @@ const server = createServer(async (req, res) => {
   write("GMAIL_REFRESH_TOKEN", body.refresh_token);
   res.writeHead(200, { "Content-Type": "text/plain" }).end("Anchorline: Gmail authorised. You can close this tab.");
   console.log(`GMAIL_REFRESH_TOKEN written to .env.local. Scopes granted: ${body.scope}`);
-  // Let the response flush and the server close on its own; an immediate exit trips a libuv assert on Windows.
-  server.close(() => process.exit(0));
-  server.closeAllConnections();
+  // Exit after the response is flushed, without closing handles mid-flight (avoids a libuv assert on Windows).
+  setTimeout(() => process.exit(0), 300);
 });
 
 server.listen(PORT, "127.0.0.1", () => {

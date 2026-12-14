@@ -10,6 +10,21 @@ import { MailError, type InboxMessage, type MailClient, type OutgoingMail } from
 const API = "https://gmail.googleapis.com/gmail/v1/users/me";
 export const HANDLED_LABEL = "anchorline-handled";
 
+/** "name+tag@gmail.com" -> "name@gmail.com" (Gmail delivers plus-addresses to the base mailbox). */
+export function baseAddress(a: string): string {
+  const [local = "", domain = ""] = a.toLowerCase().split("@");
+  return `${local.split("+")[0]}@${domain}`;
+}
+
+/**
+ * Only mail addressed to the pilot address is ever fetched. With a plus-address
+ * on a personal account (name+anchorline@gmail.com), the rest of the inbox is
+ * never read, logged or labelled (docs/OPEN_QUESTIONS.md #24).
+ */
+export function inboxQuery(pilotAddress: string): string {
+  return `in:inbox to:${pilotAddress.toLowerCase()} -label:${HANDLED_LABEL} newer_than:7d`;
+}
+
 const b64url = (s: string | Buffer) => Buffer.from(s).toString("base64url");
 const fromB64url = (s: string) => Buffer.from(s.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8");
 
@@ -74,7 +89,7 @@ export function parseGmailMessage(raw: any, self: string): InboxMessage {
     // Gmail adds its own Authentication-Results at the top; keep header order.
     authenticationResults: headers.filter((x) => x.name.toLowerCase() === "authentication-results").map((x) => x.value),
     body: plain ?? (html ? htmlToText(html) : ""),
-    isFromSelf: from.toLowerCase().includes(self.toLowerCase()),
+    isFromSelf: from.toLowerCase().includes(baseAddress(self)) || from.toLowerCase().includes(self.toLowerCase()),
   };
 }
 
@@ -121,7 +136,7 @@ export class GmailClient implements MailClient {
   }
 
   async listNew(max = 25): Promise<InboxMessage[]> {
-    const q = encodeURIComponent(`in:inbox -label:${HANDLED_LABEL} newer_than:7d`);
+    const q = encodeURIComponent(inboxQuery(this.e.GMAIL_ADDRESS));
     const list = await this.api(`/messages?q=${q}&maxResults=${max}`);
     const out: InboxMessage[] = [];
     for (const m of list.messages ?? []) out.push(parseGmailMessage(await this.api(`/messages/${m.id}?format=full`), this.e.GMAIL_ADDRESS));

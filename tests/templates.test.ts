@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import * as T from "@/lib/mail/templates";
 import { etToUtc } from "@/lib/time";
-import { buildMime, encodeHeader, parseGmailMessage } from "@/lib/mail/gmail";
+import { buildMime, encodeHeader, parseGmailMessage, inboxQuery, baseAddress } from "@/lib/mail/gmail";
 import { keywordCommand } from "@/lib/llm/email-reader";
 
 const AT = etToUtc("2026-12-15", "08:31");
@@ -137,6 +137,17 @@ describe("Gmail MIME and parsing", () => {
     expect(m.body).toBe("Max 5% per stock");
     expect(m.messageId).toBe("<m1@x.com>");
     expect(m.isFromSelf).toBe(false);
+  });
+});
+
+describe("personal mailbox scoping (OPEN_QUESTIONS #24)", () => {
+  it("only fetches mail addressed to the pilot plus-address", () => {
+    expect(inboxQuery("Srish+Anchorline@gmail.com")).toBe("in:inbox to:srish+anchorline@gmail.com -label:anchorline-handled newer_than:7d");
+  });
+  it("treats mail from the base account as the system's own", () => {
+    expect(baseAddress("srish+anchorline@gmail.com")).toBe("srish@gmail.com");
+    const m = parseGmailMessage({ id: "1", threadId: "t", payload: { headers: [{ name: "From", value: "Srish <srish@gmail.com>" }] } }, "srish+anchorline@gmail.com");
+    expect(m.isFromSelf).toBe(true);
   });
 });
 
