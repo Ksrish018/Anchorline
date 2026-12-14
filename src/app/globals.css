@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+/* Design tokens, PRD §10 (original "Anchorline" theme) */
+:root {
+  --bg: #F7F6F2;
+  --surface: #FFFFFF;
+  --ink: #0F2A44;
+  --ink-muted: #5B6B7A;
+  --accent: #B08A3E;
+  --positive: #1F7A5A;
+  --negative: #B23A3A;
+  --warning: #A86A00;
+  --line: #E3E1DA;
+  --radius-card: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0B1622;
+    --surface: #12202F;
+    --ink: #E8EDF2;
+    --ink-muted: #9AA8B5;
+    --accent: #D1AE62;
+    --positive: #4CC79A;
+    --negative: #F07B7B;
+    --warning: #F2B84B;
+    --line: #22344A;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-accent: var(--accent);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-warning: var(--warning);
+  --color-line: var(--line);
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+html, body { background: var(--bg); color: var(--ink); }
+body { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }

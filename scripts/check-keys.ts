@@ -1,0 +1,274 @@
+/**
+ * C0: prove every service in PRD §0 works, from a local script.
+ *
+ *   npm run check:keys                 run every check
+ *   npm run check:keys -- alpaca gmail run selected checks
+ *   npm run check:keys -- --no-send    skip the Gmail self-send
+ *
+ * Prints pass/fail per service with non-secret evidence only (K11).
+ * Read-only except: Gmail sends one test mail to GMAIL_ADDRESS itself, and
+ * Langfuse/Portkey/Gemini/judge each receive one tiny test call.
+ * It never changes Alpaca account settings; it only reports them.
+ */
+import { loadLocalEnv } from "./load-local-env";
+import { parseEnv, EnvError, redact, type Env } from "../src/lib/env";
+import { assertPaperRequest } from "../src/lib/paper-guard";
+import { Client } from "pg";
+
+loadLocalEnv();
+let e: Env;
+try {
+  e = parseEnv();
+} catch (err) {
+  if (err instanceof EnvError) {
+    console.error(err.message + "\n\nC0 needs every key first. Fill .env.local and rerun.");
+    process.exit(1);
+  }
+  throw err;
+}
+
+type Result = { ok: boolean; evidence: string };
+const TIMEOUT_MS = 15_000;
+
+async function http(url: string, init: RequestInit = {}): Promise<{ status: number; body: any; text: string }> {
+  const res = await fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  const text = await res.text();
+  let body: any = undefined;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    /* not JSON */
+  }
+  return { status: res.status, body, text };
+}
+
+const alpacaHeaders = () => ({
+  "APCA-API-KEY-ID": e.ALPACA_KEY_ID,
+  "APCA-API-SECRET-KEY": e.ALPACA_SECRET_KEY,
+});
+
+const checks: Record<string, () => Promise<Result>> = {
+  async alpaca() {
+    const acctUrl = `${e.ALPACA_BASE_URL.replace(/\/$/, "")}/v2/account`;
+    assertPaperRequest(acctUrl);
+    const a = await http(acctUrl, { headers: alpacaHeaders() });
+    if (a.status !== 200) return { ok: false, evidence: `GET /v2/account -> ${a.status}` };
+    const equity = Number(a.body.equity);
+    const cfgUrl = `${e.ALPACA_BASE_URL.replace(/\/$/, "")}/v2/account/configurations`;
+    assertPaperRequest(cfgUrl);
+    const c = await http(cfgUrl, { headers: alpacaHeaders() });
+    const marginOne = c.body?.max_margin_multiplier === "1" || c.body?.max_margin_multiplier === 1;
+    const noShort = c.body?.no_shorting === true;
+    const okAcct = a.body.status === "ACTIVE" && Math.abs(equity - e.PILOT_START_EQUITY) / e.PILOT_START_EQUITY < 0.05;
+    const warn =
+      !marginOne || !noShort
+        ? ` | ACTION NEEDED: set ${!marginOne ? "max_margin_multiplier=1 " : ""}${!noShort ? "no_shorting=true" : ""} in Alpaca paper settings`
+        : "";
+    return {
+      ok: okAcct && marginOne && noShort,
+      evidence: `status=${a.body.status} equity=${equity.toFixed(2)} cash=${Number(a.body.cash).toFixed(2)} margin_multiplier=${c.body?.max_margin_multiplier} no_shorting=${c.body?.no_shorting}${warn}`,
+    };
+  },
+
+  async marketdata() {
+    const r = await http(`${e.ALPACA_DATA_URL.replace(/\/$/, "")}/v2/stocks/SPY/snapshot?feed=iex`, {
+      headers: alpacaHeaders(),
+    });
+    if (r.status !== 200) return { ok: false, evidence: `SPY snapshot -> ${r.status}` };
+    return {
+      ok: !!r.body?.latestQuote,
+      evidence: `SPY prior close=${r.body?.prevDailyBar?.c} last trade=${r.body?.latestTrade?.p} quote at ${r.body?.latestQuote?.t}`,
+    };
+  },
+
+  async news() {
+    const r = await http(`${e.ALPACA_DATA_URL.replace(/\/$/, "")}/v1beta1/news?limit=3`, { headers: alpacaHeaders() });
+    if (r.status !== 200) return { ok: false, evidence: `GET /v1beta1/news -> ${r.status}` };
+    const n = r.body?.news?.length ?? 0;
+    return { ok: n > 0, evidence: `${n} items; newest "${String(r.body?.news?.[0]?.headline ?? "").slice(0, 60)}"` };
+  },
+
+  async sec() {
+    const r = await http("https://www.sec.gov/files/company_tickers.json", {
+      headers: { "User-Agent": e.SEC_USER_AGENT, Accept: "application/json" },
+    });
+    return { ok: r.status === 200, evidence: `company_tickers.json -> ${r.status}, ${r.body ? Object.keys(r.body).length : 0} tickers` };
+  },
+
+  async gemini() {
+    const results: string[] = [];
+    let allOk = true;
+    for (const model of [e.GEMINI_MODEL_PRIMARY, e.GEMINI_MODEL_FALLBACK]) {
+      const r = await http(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": e.GEMINI_API_KEY },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: 'Return {"ok": true} as JSON.' }] }],
+          generationConfig: { temperature: 0, responseMimeType: "application/json" },
+        }),
+      });
+      let valid = false;
+      try {
+        valid = JSON.parse(r.body?.candidates?.[0]?.content?.parts?.[0]?.text ?? "").ok === true;
+      } catch {
+        /* invalid JSON */
+      }
+      allOk &&= r.status === 200 && valid;
+      results.push(`${model}: ${r.status}${valid ? " valid JSON" : " INVALID"}`);
+    }
+    return { ok: allOk, evidence: results.join("; ") };
+  },
+
+  async portkey() {
+    const r = await http("https://api.portkey.ai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-portkey-api-key": e.PORTKEY_API_KEY,
+        "x-portkey-virtual-key": e.PORTKEY_VIRTUAL_KEY_GEMINI,
+        "x-portkey-trace-id": `c0-check-${Date.now()}`,
+      },
+      body: JSON.stringify({
+        model: e.GEMINI_MODEL_PRIMARY,
+        temperature: 0,
+        max_tokens: 20,
+        messages: [{ role: "user", content: "Reply with the single word OK." }],
+      }),
+    });
+    const reply = String(r.body?.choices?.[0]?.message?.content ?? "").trim();
+    return {
+      ok: r.status === 200 && reply.length > 0,
+      evidence: `-> ${r.status}${reply ? ` reply="${reply.slice(0, 20)}"` : ` ${String(r.body?.error?.message ?? "").slice(0, 120)}`}; confirm it appears in Portkey logs`,
+    };
+  },
+
+  async langfuse() {
+    const id = `c0-check-${Date.now()}`;
+    const auth = Buffer.from(`${e.LANGFUSE_PUBLIC_KEY}:${e.LANGFUSE_SECRET_KEY}`).toString("base64");
+    const r = await http(`${e.LANGFUSE_HOST.replace(/\/$/, "")}/api/public/ingestion`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Basic ${auth}` },
+      body: JSON.stringify({
+        batch: [
+          {
+            id: `${id}-evt`,
+            type: "trace-create",
+            timestamp: new Date().toISOString(),
+            body: { id, name: "c0-key-check", timestamp: new Date().toISOString(), metadata: { checkpoint: "C0" } },
+          },
+        ],
+      }),
+    });
+    const ok = (r.status === 200 || r.status === 207) && (r.body?.errors?.length ?? 0) === 0;
+    return { ok, evidence: `ingestion -> ${r.status}; trace id ${id} should appear in Langfuse` };
+  },
+
+  async gmail() {
+    const tok = await http("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: e.GMAIL_CLIENT_ID,
+        client_secret: e.GMAIL_CLIENT_SECRET,
+        refresh_token: e.GMAIL_REFRESH_TOKEN,
+        grant_type: "refresh_token",
+      }),
+    });
+    if (tok.status !== 200) return { ok: false, evidence: `token refresh -> ${tok.status} ${tok.body?.error ?? ""}` };
+    const scopes = String(tok.body.scope ?? "");
+    const hasScopes = scopes.includes("gmail.send") && scopes.includes("gmail.modify");
+    const auth = { Authorization: `Bearer ${tok.body.access_token}` };
+    const list = await http("https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=3&labelIds=INBOX", { headers: auth });
+    const parts = [`scopes ok=${hasScopes}`, `list inbox -> ${list.status} (${list.body?.messages?.length ?? 0} msgs)`];
+    let sendOk = true;
+    if (!process.argv.includes("--no-send")) {
+      const raw = Buffer.from(
+        `To: ${e.GMAIL_ADDRESS}\r\nFrom: ${e.GMAIL_ADDRESS}\r\nSubject: Anchorline C0 key check\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\nC0 Gmail send check at ${new Date().toISOString()}.\r\n`,
+      ).toString("base64url");
+      const send = await http("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
+        method: "POST",
+        headers: { ...auth, "Content-Type": "application/json" },
+        body: JSON.stringify({ raw }),
+      });
+      sendOk = send.status === 200;
+      parts.push(`self-send -> ${send.status}`);
+    }
+    return { ok: hasScopes && list.status === 200 && sendOk, evidence: parts.join("; ") };
+  },
+
+  async supabase() {
+    const client = new Client({ connectionString: e.DATABASE_URL, ssl: { rejectUnauthorized: false }, connectionTimeoutMillis: TIMEOUT_MS });
+    await client.connect();
+    try {
+      const one = await client.query("select 1 as one");
+      const ext = await client.query("select extname from pg_extension where extname in ('pg_cron','pg_net')");
+      const names = ext.rows.map((r) => r.extname).sort();
+      const rest = await http(`${e.SUPABASE_URL.replace(/\/$/, "")}/rest/v1/`, {
+        headers: { apikey: e.SUPABASE_ANON_KEY },
+      });
+      const ok = one.rows[0]?.one === 1 && names.includes("pg_cron") && names.includes("pg_net");
+      return {
+        ok,
+        evidence: `select 1 -> ${one.rows[0]?.one}; extensions: ${names.join(", ") || "none"}${ok ? "" : " | ACTION NEEDED: enable pg_cron and pg_net"}; REST -> ${rest.status}`,
+      };
+    } finally {
+      await client.end();
+    }
+  },
+
+  async vercel() {
+    const r = await http(`${e.APP_BASE_URL.replace(/\/$/, "")}/api/health`);
+    return { ok: r.status === 200 && r.body?.status === "ok", evidence: `/api/health -> ${r.status} ${r.body?.status ?? ""}` };
+  },
+
+  async judge() {
+    const r = await http(`${e.JUDGE_BASE_URL.replace(/\/$/, "")}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${e.JUDGE_API_KEY}` },
+      body: JSON.stringify({
+        model: e.JUDGE_MODEL,
+        temperature: 0,
+        max_tokens: 10,
+        messages: [{ role: "user", content: "Is 2+2=4? Answer PASS or FAIL only." }],
+      }),
+    });
+    const verdict = String(r.body?.choices?.[0]?.message?.content ?? "").trim();
+    const modelFamilyOk = !/gemini|gemma/i.test(e.JUDGE_MODEL);
+    return {
+      ok: r.status === 200 && /PASS|FAIL/i.test(verdict) && modelFamilyOk,
+      evidence: `-> ${r.status} verdict="${verdict.slice(0, 20)}"${modelFamilyOk ? "" : " | judge must not be a Gemini-family model"}`,
+    };
+  },
+};
+
+const MANUAL = [
+  "GitHub watchdog: repo secrets HEALTH_URL, CRON_SECRET, WATCHDOG_ALERT_TO are verified at C7 when the workflow first runs.",
+  "Gemini budget alert and Portkey daily budget limit: confirm in each dashboard (not visible through the API).",
+];
+
+async function main() {
+  const wanted = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+  const names = wanted.length ? wanted : Object.keys(checks);
+  let failures = 0;
+  for (const name of names) {
+    const fn = checks[name];
+    if (!fn) {
+      console.log(`?    ${name}: unknown check (have: ${Object.keys(checks).join(", ")})`);
+      failures++;
+      continue;
+    }
+    try {
+      const r = await fn();
+      if (!r.ok) failures++;
+      console.log(`${r.ok ? "PASS" : "FAIL"} ${name.padEnd(10)} ${redact(r.evidence, e)}`);
+    } catch (err) {
+      failures++;
+      console.log(`FAIL ${name.padEnd(10)} ${redact((err as Error).message, e)}`);
+    }
+  }
+  console.log("\nManual items:\n" + MANUAL.map((m) => `  - ${m}`).join("\n"));
+  console.log(`\n${failures === 0 ? "C0 automated checks: all pass." : `C0 automated checks: ${failures} failing.`}`);
+  process.exit(failures === 0 ? 0 : 1);
+}
+
+main();
