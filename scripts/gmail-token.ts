@@ -67,8 +67,9 @@ const server = createServer(async (req, res) => {
   write("GMAIL_REFRESH_TOKEN", body.refresh_token);
   res.writeHead(200, { "Content-Type": "text/plain" }).end("Anchorline: Gmail authorised. You can close this tab.");
   console.log(`GMAIL_REFRESH_TOKEN written to .env.local. Scopes granted: ${body.scope}`);
-  server.close();
-  process.exit(0);
+  // Let the response flush and the server close on its own; an immediate exit trips a libuv assert on Windows.
+  server.close(() => process.exit(0));
+  server.closeAllConnections();
 });
 
 server.listen(PORT, "127.0.0.1", () => {
