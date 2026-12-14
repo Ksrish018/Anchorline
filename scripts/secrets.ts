@@ -87,7 +87,7 @@ switch (cmd) {
     const m = read();
     const extra = ["TZ_MARKET", "TZ_PEOPLE", "DAILY_MODEL_BUDGET_USD", "PILOT_START_EQUITY"];
     // The eval judge is offline only; it never needs to be on Vercel.
-    const skip = new Set(["JUDGE_API_KEY", "JUDGE_BASE_URL", "JUDGE_MODEL"]);
+    const skip = new Set(["JUDGE_API_KEY", "JUDGE_BASE_URL", "JUDGE_MODEL", "DATABASE_URL", "DATABASE_URL_UNPOOLED", "ALPACA_KEY_ID"]); // DB vars are managed by the Neon integration; ALPACA_KEY_ID waits for the real value
     for (const n of [...ALL_NAMES, ...extra]) {
       const v = m.get(n);
       if (!v || skip.has(n)) continue;
