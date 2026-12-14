@@ -71,6 +71,56 @@ switch (cmd) {
     }
     break;
   }
+  case "paste": {
+    // Hidden-input prompt for the builder to paste secrets; nothing is echoed or printed.
+    (async () => {
+      for (const name of args) {
+        const v = await hiddenInput(`Paste ${name} and press Enter (input hidden): `);
+        if (!v) {
+          console.log(`${name} skipped (empty)`);
+          continue;
+        }
+        write(name, v);
+        console.log(`${name} saved (${v.length} chars)`);
+      }
+      process.exit(0);
+    })();
+    break;
+  }
+  case "layout": {
+    // Rewrite .env.local in a fixed order (keeps every value), then list the empty lines by number.
+    const m = read();
+    const order: [string, string[]][] = [
+      ["1 Alpaca (paper only)", ["ALPACA_KEY_ID", "ALPACA_SECRET_KEY", "ALPACA_BASE_URL", "ALPACA_DATA_URL"]],
+      ["2 SEC EDGAR", ["SEC_USER_AGENT"]],
+      ["3 Gemini", ["GEMINI_API_KEY", "GEMINI_MODEL_PRIMARY", "GEMINI_MODEL_FALLBACK"]],
+      ["5 Langfuse", ["LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY", "LANGFUSE_HOST"]],
+      ["6 Gmail", ["GMAIL_ADDRESS", "GMAIL_CLIENT_ID", "GMAIL_CLIENT_SECRET", "GMAIL_REFRESH_TOKEN", "REPORT_TO", "AUTHORIZED_SENDER"]],
+      ["7 Neon Postgres (filled by: npm run env -- pull-db)", ["DATABASE_URL", "DATABASE_URL_UNPOOLED"]],
+      ["8 App", ["CRON_SECRET", "ADMIN_PASSCODE", "APP_BASE_URL"]],
+      ["8b Scheduler (setup only, never deployed)", ["CRONJOB_API_KEY"]],
+      ["9 Watchdog", ["WATCHDOG_ALERT_TO"]],
+      ["10 Eval judge (offline only)", ["JUDGE_API_KEY", "JUDGE_BASE_URL", "JUDGE_MODEL"]],
+      ["Defaults", ["TZ_MARKET", "TZ_PEOPLE", "DAILY_MODEL_BUDGET_USD", "PILOT_START_EQUITY"]],
+    ];
+    const placed = new Set(order.flatMap(([, n]) => n));
+    const lines: string[] = ["# Anchorline pilot secrets. Git-ignored. Never paste these into chat."];
+    for (const [title, names] of order) {
+      lines.push("", `# ${title}`);
+      for (const n of names) lines.push(`${n}=${quote(m.get(n) ?? "")}`);
+    }
+    const rest = [...m.keys()].filter((k) => !placed.has(k));
+    if (rest.length) {
+      lines.push("", "# Added by tools (e.g. vercel link)");
+      for (const n of rest) lines.push(`${n}=${quote(m.get(n) ?? "")}`);
+    }
+    require("node:fs").writeFileSync(".env.local", lines.join("\n") + "\n");
+    lines.forEach((l, i) => {
+      const mm = /^([A-Z0-9_]+)=$/.exec(l);
+      if (mm) console.log(`line ${String(i + 1).padStart(2)}  ${mm[1]}  (empty)`);
+    });
+    break;
+  }
   case "gen": {
     const m = read();
     if (!m.get("CRON_SECRET")) {
@@ -118,4 +168,35 @@ switch (cmd) {
   default:
     console.log("usage: npm run env -- status | set NAME[=value]... | pull-db | gen | push-vercel | push-github");
     process.exit(cmd ? 1 : 0);
+}
+
+function hiddenInput(question: string): Promise<string> {
+  return new Promise((resolve) => {
+    const stdin = process.stdin;
+    process.stdout.write(question);
+    let value = "";
+    stdin.setRawMode?.(true);
+    stdin.resume();
+    stdin.setEncoding("utf8");
+    const onData = (chunk: string) => {
+      for (const ch of chunk) {
+        if (ch === "\r" || ch === "\n") {
+          stdin.setRawMode?.(false);
+          stdin.pause();
+          stdin.off("data", onData);
+          process.stdout.write("\n");
+          resolve(value.trim());
+          return;
+        }
+        if (ch === "\u0003") process.exit(130); // Ctrl+C
+        if (ch === "\u007f" || ch === "\b") value = value.slice(0, -1);
+        else value += ch;
+      }
+    };
+    stdin.on("data", onData);
+  });
+}
+
+function quote(v: string) {
+  return /[\s#"']/.test(v) ? `"${v.replace(/"/g, '\\"')}"` : v;
 }

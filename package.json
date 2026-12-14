@@ -17,7 +17,8 @@
     "check:keys": "tsx scripts/check-keys.ts",
     "spy:baseline": "tsx scripts/capture-spy-baseline.ts",
     "env": "tsx scripts/secrets.ts",
-    "gmail:token": "tsx scripts/gmail-token.ts"
+    "gmail:token": "tsx scripts/gmail-token.ts",
+    "env:paste": "tsx scripts/secrets.ts paste"
   },
   "dependencies": {
     "next": "^16.5.1",
