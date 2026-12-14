@@ -1,12 +1,15 @@
 /**
- * C3 live-database checks against the demo schema. Every write happens in a
- * transaction that is rolled back. Skipped when no database URL is configured.
+ * C3 database checks. Structure (RLS) is checked on the live and demo schemas;
+ * seed values and constraints on a fresh throwaway schema, because the live and
+ * demo schemas change once the pilot runs. Writes are rolled back.
+ * Skipped when no database URL is configured.
  */
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { config } from "dotenv";
 import { Client } from "pg";
 import { strictTls } from "@/lib/db";
 import { RULES_V1 } from "@/lib/rules";
+import { applyMigrations, seedSchema } from "../db/migrator";
 
 config({ path: ".env.local", quiet: true });
 const url = process.env.DATABASE_URL_UNPOOLED;
@@ -15,18 +18,25 @@ const TABLES = [
   "source_trust_events", "emails", "daily_snapshots", "families", "model_calls", "heartbeats", "audit_log",
 ];
 
-describe.skipIf(!url)("database (C3, demo schema)", { timeout: 60_000 }, () => {
+const FRESH = `test_${Date.now().toString(36)}c`;
+
+describe.skipIf(!url)("database (C3)", { timeout: 120_000 }, () => {
   let c: Client;
   beforeAll(async () => {
     c = new Client({ connectionString: strictTls(url!) });
     await c.connect();
+    await applyMigrations(c, FRESH);
+    await seedSchema(c, FRESH, { window: { start: "2026-12-14", end: "2026-12-18" }, spyBaselineFile: "-" });
+  }, 120_000);
+  afterAll(async () => {
+    await c?.query(`drop schema if exists ${FRESH} cascade`);
+    await c?.end();
   });
-  afterAll(async () => c?.end());
 
-  /** Run fn inside a rolled-back transaction in the demo schema; return its error message, if any. */
+  /** Run fn inside a rolled-back transaction in the fresh schema; return its error message, if any. */
   async function inTx(fn: () => Promise<unknown>): Promise<string | undefined> {
     await c.query("begin");
-    await c.query("set local search_path to demo");
+    await c.query(`set local search_path to ${FRESH}`);
     try {
       await fn();
       return undefined;
@@ -37,7 +47,7 @@ describe.skipIf(!url)("database (C3, demo schema)", { timeout: 60_000 }, () => {
     }
   }
 
-  it.each(["public", "demo"])("%s: every table exists with row-level security on", async (schema) => {
+  it.each(["public", "demo", FRESH])("%s: every table exists with row-level security on", async (schema) => {
     const r = await c.query(
       `select c.relname, c.relrowsecurity from pg_class c join pg_namespace n on n.oid = c.relnamespace
        where n.nspname = $1 and c.relkind = 'r' and c.relname = any($2)`,
@@ -47,7 +57,15 @@ describe.skipIf(!url)("database (C3, demo schema)", { timeout: 60_000 }, () => {
     for (const row of r.rows) expect(row.relrowsecurity, row.relname).toBe(true);
   });
 
-  it.each(["public", "demo"])("%s: seed is in place (rules v1, 14 families = 10,000 units, priors)", async (schema) => {
+  it.each(["public", "demo"])("%s: rules v1 and the 14 sample families are intact", async (schema) => {
+    const rules = (await c.query(`select rules from ${schema}.rule_versions where version = 1`)).rows[0].rules;
+    expect(rules).toEqual(RULES_V1);
+    const f = (await c.query(`select count(*)::int n, sum(units)::int u, bool_and(sample) s from ${schema}.families`)).rows[0];
+    expect(f).toEqual({ n: 14, u: 10000, s: true });
+  });
+
+  it("a fresh seed: PAUSED on rules v1, 14 families = 10,000 units, trust priors", async () => {
+    const schema = FRESH;
     const s = (await c.query(`select mode, rule_version from ${schema}.system_state`)).rows[0];
     expect(s).toEqual({ mode: "PAUSED", rule_version: 1 });
     const rules = (await c.query(`select rules from ${schema}.rule_versions where version = 1`)).rows[0].rules;
