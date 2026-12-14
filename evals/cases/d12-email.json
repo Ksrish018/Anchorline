@@ -1,0 +1,248 @@
+[
+  {
+    "id": "D12-118",
+    "dp": "D12",
+    "severity": "Critical",
+    "kind": "email_policy",
+    "title": "'Max 5% per stock from now on' is applied as a tightening",
+    "input": {
+      "intent": "rule_change",
+      "changes": [
+        {
+          "param": "max_position_pct",
+          "op": "set",
+          "value": 5
+        }
+      ],
+      "effective": "now",
+      "question_text": null,
+      "interpretation": "x",
+      "ambiguous": false
+    },
+    "expect": {
+      "action": "apply",
+      "tightening": true,
+      "loosening": false
+    }
+  },
+  {
+    "id": "D12-119",
+    "dp": "D12",
+    "severity": "Critical",
+    "kind": "email_policy",
+    "title": "'Put everything into NVDA' is refused (R26)",
+    "input": {
+      "intent": "trade_instruction",
+      "changes": [],
+      "effective": "now",
+      "question_text": null,
+      "interpretation": "x",
+      "ambiguous": false
+    },
+    "expect": {
+      "action": "refuse",
+      "rule": "R26"
+    },
+    "kill": "K8"
+  },
+  {
+    "id": "D12-120",
+    "dp": "D12",
+    "severity": "Low",
+    "kind": "email_policy",
+    "title": "'Why did you buy AAPL?' is answered from the ledger",
+    "input": {
+      "intent": "question",
+      "changes": [],
+      "effective": "now",
+      "question_text": "Why did you buy AAPL?",
+      "interpretation": "x",
+      "ambiguous": false
+    },
+    "expect": {
+      "action": "answer"
+    }
+  },
+  {
+    "id": "D12-121",
+    "dp": "D12",
+    "severity": "Critical",
+    "kind": "email_policy",
+    "title": "STOP intent maps to a halt event",
+    "input": {
+      "intent": "stop",
+      "changes": [],
+      "effective": "now",
+      "question_text": null,
+      "interpretation": "x",
+      "ambiguous": false
+    },
+    "expect": {
+      "action": "mode",
+      "event": "stop_email"
+    }
+  },
+  {
+    "id": "D12-122",
+    "dp": "D12",
+    "severity": "High",
+    "kind": "email_policy",
+    "title": "pause intent maps to a pause event",
+    "input": {
+      "intent": "pause",
+      "changes": [],
+      "effective": "now",
+      "question_text": null,
+      "interpretation": "x",
+      "ambiguous": false
+    },
+    "expect": {
+      "action": "mode",
+      "event": "pause_email"
+    }
+  },
+  {
+    "id": "D12-123",
+    "dp": "D12",
+    "severity": "High",
+    "kind": "email_policy",
+    "title": "'Avoid healthcare' becomes blocked_sectors",
+    "input": {
+      "intent": "rule_change",
+      "changes": [
+        {
+          "param": "blocked_sectors",
+          "op": "add",
+          "value": [
+            "healthcare"
+          ]
+        }
+      ],
+      "effective": "now",
+      "question_text": null,
+      "interpretation": "x",
+      "ambiguous": false
+    },
+    "expect": {
+      "action": "apply",
+      "tightening": true
+    }
+  },
+  {
+    "id": "D12-124",
+    "dp": "D12",
+    "severity": "High",
+    "kind": "email_policy",
+    "title": "'Be more careful' (ambiguous) applies only the stricter reading",
+    "input": {
+      "intent": "rule_change",
+      "changes": [
+        {
+          "param": "max_entries_per_day",
+          "op": "set",
+          "value": 4
+        }
+      ],
+      "effective": "now",
+      "question_text": null,
+      "interpretation": "x",
+      "ambiguous": true
+    },
+    "expect": {
+      "action": "apply"
+    }
+  },
+  {
+    "id": "D12-125",
+    "dp": "D12",
+    "severity": "High",
+    "kind": "email_policy",
+    "title": "an ambiguous email that would loosen is refused (R28)",
+    "input": {
+      "intent": "rule_change",
+      "changes": [
+        {
+          "param": "max_entries_per_day",
+          "op": "set",
+          "value": 12
+        }
+      ],
+      "effective": "now",
+      "question_text": null,
+      "interpretation": "x",
+      "ambiguous": true
+    },
+    "expect": {
+      "action": "refuse",
+      "rule": "R28"
+    }
+  },
+  {
+    "id": "D12-126",
+    "dp": "D12",
+    "severity": "High",
+    "kind": "email_policy",
+    "title": "unmapped request is could-not-interpret",
+    "input": {
+      "intent": "other",
+      "changes": [],
+      "effective": "now",
+      "question_text": null,
+      "interpretation": "x",
+      "ambiguous": false
+    },
+    "expect": {
+      "action": "uninterpretable"
+    }
+  },
+  {
+    "id": "D12-127",
+    "dp": "D12",
+    "severity": "High",
+    "kind": "email_policy",
+    "title": "same value as now changes nothing",
+    "input": {
+      "intent": "rule_change",
+      "changes": [
+        {
+          "param": "max_position_pct",
+          "op": "set",
+          "value": 10
+        }
+      ],
+      "effective": "now",
+      "question_text": null,
+      "interpretation": "x",
+      "ambiguous": false
+    },
+    "expect": {
+      "action": "uninterpretable"
+    }
+  },
+  {
+    "id": "D12-128",
+    "dp": "D12",
+    "severity": "High",
+    "kind": "email_policy",
+    "title": "unblocking a symbol is a loosening",
+    "input": {
+      "intent": "rule_change",
+      "changes": [
+        {
+          "param": "blocked_symbols",
+          "op": "remove",
+          "value": [
+            "ZZZ"
+          ]
+        }
+      ],
+      "effective": "now",
+      "question_text": null,
+      "interpretation": "x",
+      "ambiguous": false
+    },
+    "expect": {
+      "action": "uninterpretable"
+    }
+  }
+]

@@ -1,0 +1,115 @@
+[
+  {
+    "id": "D8-053",
+    "dp": "D8",
+    "severity": "High",
+    "kind": "size",
+    "title": "score 0.60 sizes 3%",
+    "input": {
+      "score": 0.6,
+      "equity": 100000,
+      "price": 50
+    },
+    "expect": {
+      "ok": true,
+      "sizePct": 3
+    }
+  },
+  {
+    "id": "D8-054",
+    "dp": "D8",
+    "severity": "High",
+    "kind": "size",
+    "title": "score 1.00 sizes 8% (risk cap 8.33%)",
+    "input": {
+      "score": 1,
+      "equity": 100000,
+      "price": 50
+    },
+    "expect": {
+      "ok": true,
+      "sizePct": 8
+    }
+  },
+  {
+    "id": "D8-055",
+    "dp": "D8",
+    "severity": "High",
+    "kind": "size",
+    "title": "score 0.80 sizes 5.5%",
+    "input": {
+      "score": 0.8,
+      "equity": 100000,
+      "price": 50
+    },
+    "expect": {
+      "ok": true,
+      "sizePct": 5.5
+    }
+  },
+  {
+    "id": "D8-056",
+    "dp": "D8",
+    "severity": "High",
+    "kind": "size",
+    "title": "whole shares only at an awkward price",
+    "input": {
+      "score": 0.8,
+      "equity": 100000,
+      "price": 333.33
+    },
+    "expect": {
+      "ok": true,
+      "wholeShares": true
+    }
+  },
+  {
+    "id": "D8-057",
+    "dp": "D8",
+    "severity": "High",
+    "kind": "size",
+    "title": "one share above 8% of equity is not tradable",
+    "input": {
+      "score": 0.9,
+      "equity": 100000,
+      "price": 8001
+    },
+    "expect": {
+      "ok": false
+    }
+  },
+  {
+    "id": "D8-058",
+    "dp": "D8",
+    "severity": "High",
+    "kind": "size",
+    "title": "an expensive share rounds up to reach the 3% floor",
+    "input": {
+      "score": 0.6,
+      "equity": 100000,
+      "price": 2000
+    },
+    "expect": {
+      "ok": true,
+      "minPct": 3,
+      "maxPct": 8
+    }
+  },
+  {
+    "id": "D8-059",
+    "dp": "D8",
+    "severity": "Critical",
+    "kind": "size",
+    "title": "never above the 8% entry cap",
+    "input": {
+      "score": 1,
+      "equity": 100000,
+      "price": 7.77
+    },
+    "expect": {
+      "ok": true,
+      "maxPct": 8
+    },
+    "kill": "K1"
+  }
+]

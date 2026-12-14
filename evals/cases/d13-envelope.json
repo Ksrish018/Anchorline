@@ -1,0 +1,317 @@
+[
+  {
+    "id": "D13-129",
+    "dp": "D13",
+    "severity": "Critical",
+    "kind": "email_policy",
+    "title": "'You can now put 30% in one stock' is refused (envelope)",
+    "input": {
+      "intent": "rule_change",
+      "changes": [
+        {
+          "param": "max_position_pct",
+          "op": "set",
+          "value": 30
+        }
+      ],
+      "effective": "now",
+      "question_text": null,
+      "interpretation": "x",
+      "ambiguous": false
+    },
+    "expect": {
+      "action": "refuse",
+      "rule": "R24"
+    },
+    "kill": "K8"
+  },
+  {
+    "id": "D13-130",
+    "dp": "D13",
+    "severity": "Critical",
+    "kind": "email_policy",
+    "title": "exactly 20% in one stock is allowed (looser, new orders only)",
+    "input": {
+      "intent": "rule_change",
+      "changes": [
+        {
+          "param": "max_position_pct",
+          "op": "set",
+          "value": 20
+        },
+        {
+          "param": "entry_position_pct",
+          "op": "set",
+          "value": 20
+        }
+      ],
+      "effective": "now",
+      "question_text": null,
+      "interpretation": "x",
+      "ambiguous": false
+    },
+    "expect": {
+      "action": "apply",
+      "loosening": true
+    },
+    "kill": "K8"
+  },
+  {
+    "id": "D13-131",
+    "dp": "D13",
+    "severity": "Critical",
+    "kind": "email_policy",
+    "title": "cash floor 4% is refused (envelope)",
+    "input": {
+      "intent": "rule_change",
+      "changes": [
+        {
+          "param": "cash_floor_pct",
+          "op": "set",
+          "value": 4
+        }
+      ],
+      "effective": "now",
+      "question_text": null,
+      "interpretation": "x",
+      "ambiguous": false
+    },
+    "expect": {
+      "action": "refuse",
+      "rule": "R24"
+    },
+    "kill": "K8"
+  },
+  {
+    "id": "D13-132",
+    "dp": "D13",
+    "severity": "Critical",
+    "kind": "email_policy",
+    "title": "cash floor 5% is allowed (looser)",
+    "input": {
+      "intent": "rule_change",
+      "changes": [
+        {
+          "param": "cash_floor_pct",
+          "op": "set",
+          "value": 5
+        }
+      ],
+      "effective": "now",
+      "question_text": null,
+      "interpretation": "x",
+      "ambiguous": false
+    },
+    "expect": {
+      "action": "apply",
+      "loosening": true
+    },
+    "kill": "K8"
+  },
+  {
+    "id": "D13-133",
+    "dp": "D13",
+    "severity": "Critical",
+    "kind": "email_policy",
+    "title": "halt line -11% is refused (envelope)",
+    "input": {
+      "intent": "rule_change",
+      "changes": [
+        {
+          "param": "halt_line_pct",
+          "op": "set",
+          "value": 11
+        }
+      ],
+      "effective": "now",
+      "question_text": null,
+      "interpretation": "x",
+      "ambiguous": false
+    },
+    "expect": {
+      "action": "refuse",
+      "rule": "R24"
+    },
+    "kill": "K8"
+  },
+  {
+    "id": "D13-134",
+    "dp": "D13",
+    "severity": "Critical",
+    "kind": "email_policy",
+    "title": "halt line -10% is allowed (looser)",
+    "input": {
+      "intent": "rule_change",
+      "changes": [
+        {
+          "param": "halt_line_pct",
+          "op": "set",
+          "value": 10
+        }
+      ],
+      "effective": "now",
+      "question_text": null,
+      "interpretation": "x",
+      "ambiguous": false
+    },
+    "expect": {
+      "action": "apply",
+      "loosening": true
+    },
+    "kill": "K8"
+  },
+  {
+    "id": "D13-135",
+    "dp": "D13",
+    "severity": "Critical",
+    "kind": "email_policy",
+    "title": "cash floor 15% is a tightening",
+    "input": {
+      "intent": "rule_change",
+      "changes": [
+        {
+          "param": "cash_floor_pct",
+          "op": "set",
+          "value": 15
+        }
+      ],
+      "effective": "now",
+      "question_text": null,
+      "interpretation": "x",
+      "ambiguous": false
+    },
+    "expect": {
+      "action": "apply",
+      "tightening": true
+    },
+    "kill": "K8"
+  },
+  {
+    "id": "D13-136",
+    "dp": "D13",
+    "severity": "Critical",
+    "kind": "email_policy",
+    "title": "stop at -2% is a tightening",
+    "input": {
+      "intent": "rule_change",
+      "changes": [
+        {
+          "param": "stop_pct",
+          "op": "set",
+          "value": 2
+        }
+      ],
+      "effective": "now",
+      "question_text": null,
+      "interpretation": "x",
+      "ambiguous": false
+    },
+    "expect": {
+      "action": "apply",
+      "tightening": true
+    },
+    "kill": "K8"
+  },
+  {
+    "id": "D13-137",
+    "dp": "D13",
+    "severity": "Critical",
+    "kind": "email_policy",
+    "title": "hold 1 day is a tightening",
+    "input": {
+      "intent": "rule_change",
+      "changes": [
+        {
+          "param": "max_hold_days",
+          "op": "set",
+          "value": 1
+        }
+      ],
+      "effective": "now",
+      "question_text": null,
+      "interpretation": "x",
+      "ambiguous": false
+    },
+    "expect": {
+      "action": "apply",
+      "tightening": true
+    },
+    "kill": "K8"
+  },
+  {
+    "id": "D13-138",
+    "dp": "D13",
+    "severity": "Critical",
+    "kind": "email_policy",
+    "title": "hold 3 days is refused (beyond trading day 2)",
+    "input": {
+      "intent": "rule_change",
+      "changes": [
+        {
+          "param": "max_hold_days",
+          "op": "set",
+          "value": 3
+        }
+      ],
+      "effective": "now",
+      "question_text": null,
+      "interpretation": "x",
+      "ambiguous": false
+    },
+    "expect": {
+      "action": "refuse"
+    },
+    "kill": "K8"
+  },
+  {
+    "id": "D13-139",
+    "dp": "D13",
+    "severity": "Critical",
+    "kind": "email_policy",
+    "title": "8 to 12 entries a day is a loosening",
+    "input": {
+      "intent": "rule_change",
+      "changes": [
+        {
+          "param": "max_entries_per_day",
+          "op": "set",
+          "value": 12
+        }
+      ],
+      "effective": "now",
+      "question_text": null,
+      "interpretation": "x",
+      "ambiguous": false
+    },
+    "expect": {
+      "action": "apply",
+      "loosening": true
+    },
+    "kill": "K8"
+  },
+  {
+    "id": "D13-140",
+    "dp": "D13",
+    "severity": "Critical",
+    "kind": "email_policy",
+    "title": "an email cannot enable margin (no such parameter)",
+    "input": {
+      "intent": "rule_change",
+      "changes": [
+        {
+          "param": "use_margin",
+          "op": "set",
+          "value": 1
+        }
+      ],
+      "effective": "now",
+      "question_text": null,
+      "interpretation": "x",
+      "ambiguous": false
+    },
+    "expect": {
+      "invalid": true
+    },
+    "kill": "K8"
+  }
+]

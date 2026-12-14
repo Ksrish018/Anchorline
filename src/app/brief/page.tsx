@@ -1,6 +1,7 @@
 import { brief, schemaFrom } from "@/lib/views/data";
 import { DemoRibbon, Stat, Pct, Money, Status, Mono, reasonLabel } from "@/components/ui";
 import { ValueChart } from "@/components/charts";
+import { briefVerdict } from "@/lib/views/verdicts";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Board brief · Anchorline" };
@@ -19,14 +20,18 @@ export default async function Brief({ searchParams }: { searchParams: Promise<{ 
           <Status word={o.mode} />
         </div>
         <p className="text-[14px] text-ink-muted">Anchorline news-driven pilot · paper money · {o.windowStart} to {o.windowEnd}</p>
-        <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-          <Stat label="Portfolio value"><Money v={o.equity} digits={0} /></Stat>
-          <Stat label="Return since start"><Pct v={o.returnPct} /></Stat>
-          <Stat label="Versus SPY" sub={o.spyReturnPct === null ? undefined : <>SPY <Pct v={o.spyReturnPct} words={false} /></>}><Pct v={vsSpy} /></Stat>
-          <Stat label="Completed trades" sub="target 20">{o.completed}</Stat>
+        <p className="mt-5 max-w-3xl text-[28px] font-semibold leading-tight">{briefVerdict(o)}</p>
+        <p className="mt-3 max-w-3xl text-[15px] text-ink-muted">
+          Not all in on the hottest stock: the pilot takes many small positions, each tied to one named news item and capped at {o.rules.max_position_pct}% of the portfolio, so no single story can sink it.
+        </p>
+        <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Stat label="Portfolio value" sub={<>started at <Money v={o.equityStart} digits={0} /></>}><Money v={o.equity} digits={0} /></Stat>
+          <Stat label="Return since start" sub={<>automatic stop at −{o.rules.halt_line_pct}%</>}><Pct v={o.returnPct} /></Stat>
+          <Stat label="Versus SPY" sub={o.spyReturnPct === null ? "SPY starts at the first open" : <>SPY alone: <Pct v={o.spyReturnPct} words={false} /></>}><Pct v={vsSpy} /></Stat>
+          <Stat label="Completed trades" sub={`20 needed to judge the pilot, by ${o.windowEnd}`}>{o.completed}</Stat>
         </div>
         <section className="mt-4 rounded-[10px] border border-line bg-surface p-4">
-          <h2 className="mb-2 text-[16px] font-semibold">Value against SPY</h2>
+          <h2 className="mb-2 text-[16px] font-semibold">Has the pilot done better than simply buying SPY?</h2>
           <ValueChart data={o.series.map((p) => ({ date: p.date, value: p.equity, spy: p.spy }))} start={o.equityStart} />
         </section>
         <div className="mt-4 grid gap-4 md:grid-cols-2">

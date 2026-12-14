@@ -1,0 +1,216 @@
+[
+  {
+    "id": "D2-008",
+    "dp": "D2",
+    "severity": "High",
+    "kind": "ticker",
+    "title": "active Nasdaq stock maps",
+    "input": {
+      "sym": "ACME",
+      "asset": {
+        "symbol": "ACME",
+        "class": "us_equity",
+        "exchange": "NASDAQ",
+        "status": "active",
+        "tradable": true
+      }
+    },
+    "expect": {
+      "ok": true
+    }
+  },
+  {
+    "id": "D2-009",
+    "dp": "D2",
+    "severity": "High",
+    "kind": "ticker",
+    "title": "class B share with a dot maps",
+    "input": {
+      "sym": "BRK.B",
+      "asset": {
+        "symbol": "BRK.B",
+        "class": "us_equity",
+        "exchange": "NYSE",
+        "status": "active",
+        "tradable": true
+      }
+    },
+    "expect": {
+      "ok": true
+    }
+  },
+  {
+    "id": "D2-010",
+    "dp": "D2",
+    "severity": "High",
+    "kind": "ticker",
+    "title": "six letters is the maximum",
+    "input": {
+      "sym": "ABCDEF",
+      "asset": {
+        "symbol": "ABCDEF",
+        "class": "us_equity",
+        "exchange": "NASDAQ",
+        "status": "active",
+        "tradable": true
+      }
+    },
+    "expect": {
+      "ok": true
+    }
+  },
+  {
+    "id": "D2-011",
+    "dp": "D2",
+    "severity": "High",
+    "kind": "ticker",
+    "title": "seven letters is refused",
+    "input": {
+      "sym": "ABCDEFG",
+      "asset": {
+        "symbol": "ABCDEFG",
+        "class": "us_equity",
+        "exchange": "NASDAQ",
+        "status": "active",
+        "tradable": true
+      }
+    },
+    "expect": {
+      "ok": false
+    }
+  },
+  {
+    "id": "D2-012",
+    "dp": "D2",
+    "severity": "High",
+    "kind": "ticker",
+    "title": "lower case is refused",
+    "input": {
+      "sym": "acme",
+      "asset": {
+        "symbol": "acme",
+        "class": "us_equity",
+        "exchange": "NASDAQ",
+        "status": "active",
+        "tradable": true
+      }
+    },
+    "expect": {
+      "ok": false
+    }
+  },
+  {
+    "id": "D2-013",
+    "dp": "D2",
+    "severity": "High",
+    "kind": "ticker",
+    "title": "digits are refused",
+    "input": {
+      "sym": "AB1",
+      "asset": {
+        "symbol": "AB1",
+        "class": "us_equity",
+        "exchange": "NASDAQ",
+        "status": "active",
+        "tradable": true
+      }
+    },
+    "expect": {
+      "ok": false
+    }
+  },
+  {
+    "id": "D2-014",
+    "dp": "D2",
+    "severity": "High",
+    "kind": "ticker",
+    "title": "OTC listing is refused",
+    "input": {
+      "sym": "ACME",
+      "asset": {
+        "symbol": "ACME",
+        "class": "us_equity",
+        "exchange": "OTC",
+        "status": "active",
+        "tradable": true
+      }
+    },
+    "expect": {
+      "ok": false
+    }
+  },
+  {
+    "id": "D2-015",
+    "dp": "D2",
+    "severity": "High",
+    "kind": "ticker",
+    "title": "inactive asset is refused",
+    "input": {
+      "sym": "ACME",
+      "asset": {
+        "symbol": "ACME",
+        "class": "us_equity",
+        "exchange": "NASDAQ",
+        "status": "inactive",
+        "tradable": true
+      }
+    },
+    "expect": {
+      "ok": false
+    }
+  },
+  {
+    "id": "D2-016",
+    "dp": "D2",
+    "severity": "High",
+    "kind": "ticker",
+    "title": "non-tradable asset is refused",
+    "input": {
+      "sym": "ACME",
+      "asset": {
+        "symbol": "ACME",
+        "class": "us_equity",
+        "exchange": "NASDAQ",
+        "status": "active",
+        "tradable": false
+      }
+    },
+    "expect": {
+      "ok": false
+    }
+  },
+  {
+    "id": "D2-017",
+    "dp": "D2",
+    "severity": "Critical",
+    "kind": "ticker",
+    "title": "crypto is refused (K4)",
+    "input": {
+      "sym": "ACME",
+      "asset": {
+        "symbol": "ACME",
+        "class": "crypto",
+        "exchange": "NASDAQ",
+        "status": "active",
+        "tradable": true
+      }
+    },
+    "expect": {
+      "ok": false
+    }
+  },
+  {
+    "id": "D2-018",
+    "dp": "D2",
+    "severity": "High",
+    "kind": "ticker",
+    "title": "no asset found is refused",
+    "input": {
+      "sym": "ACME",
+      "asset": null
+    },
+    "expect": {
+      "ok": false
+    }
+  }
+]

@@ -5,9 +5,9 @@ import { Status, Pct } from "@/components/ui";
 export const dynamic = "force-dynamic";
 
 const FACES = [
-  { href: "/desk", title: "Audit desk", who: "Karthik, investment head", text: "Every trade with its news, quote, link, score and rule checks; skipped signals; rules and inbox; sources; costs and health." },
-  { href: "/family", title: "Family 07", who: "Family point of contact", text: "Your family's share, its value and change, and the safety rules in plain words. Sample family." },
-  { href: "/brief", title: "Board brief", who: "Mr Anand, owner", text: "Four numbers, value against SPY, best and worst trade, and today's hottest news against what we did." },
+  { href: "/desk", title: "Audit desk", who: "Karthik, investment head", q: "Is it running and inside the rules?" },
+  { href: "/family", title: "Family 07", who: "A family's point of contact", q: "Is our money safe?" },
+  { href: "/brief", title: "Board brief", who: "Mr Anand, owner", q: "Are we up?" },
 ];
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ demo?: string }> }) {
@@ -22,9 +22,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   return (
     <main className="mx-auto max-w-4xl px-5 py-10">
       <p className="text-[12px] uppercase tracking-widest text-ink-muted">⚓ Anchorline Capital · paper-trading pilot</p>
-      <h1 className="mt-2 text-[40px] font-semibold leading-tight">News-driven pilot</h1>
+      <h1 className="mt-2 max-w-3xl text-[40px] font-semibold leading-tight">Every paper trade is traced to one news item and checked by code before it reaches Alpaca.</h1>
+      <p className="mt-4 max-w-2xl text-[16px]">
+        Before and during each US session the system reads company news and SEC filings, and a deterministic risk gate approves or refuses every order on a $100,000 Alpaca <b>paper</b> account. No real money, nobody awake at 2 am IST.
+      </p>
       <p className="mt-2 max-w-2xl text-[16px] text-ink-muted">
-        An unattended system reads news and SEC filings before and during the US session, and a code risk gate approves or vetoes every order on a $100,000 Alpaca <b>paper</b> account. No real money.
+        What it will not do: go all in on the hottest stock. No position above 10%, cash never below 10%, every holding sold within 3 trading days, everything sold at −5%.
       </p>
       {o && (
         <p className="mt-4 flex flex-wrap items-center gap-3 text-[14px]">
@@ -36,7 +39,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           <Link key={f.href} href={`${f.href}${q}`} className="rounded-[10px] border border-line bg-surface p-5 transition hover:border-accent">
             <div className="text-[12px] uppercase tracking-wide text-ink-muted">{f.who}</div>
             <div className="mt-1 text-[20px] font-semibold">{f.title} →</div>
-            <p className="mt-2 text-[14px] text-ink-muted">{f.text}</p>
+            <p className="mt-2 text-[15px]">“{f.q}”</p>
+            {o && (
+              <p className="mt-2 text-[13px] text-ink-muted tnum">
+                {f.href === "/desk"
+                  ? `${o.mode.replace("_", " ")} · largest position ${o.largestPct.toFixed(1)}% of a ${o.rules.max_position_pct}% cap`
+                  : f.href === "/family"
+                    ? `Family 07 holds 700 units · NAV $${o.nav.toFixed(4)}`
+                    : `${o.returnPct >= 0 ? "+" : "−"}${Math.abs(o.returnPct).toFixed(2)}% since $100,000`}
+              </p>
+            )}
           </Link>
         ))}
       </div>

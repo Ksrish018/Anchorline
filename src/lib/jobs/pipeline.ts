@@ -264,9 +264,13 @@ export async function readAndScore(ctx: JobCtx, opts: { concurrency?: number; ti
     // Time budget: stop starting new reads after ~3.5 minutes; the rest stay MAPPED for the next run.
     const deadline = Date.now() + (opts.timeBudgetMs ?? 210_000);
     let deferred = 0;
+    // Circuit breaker (PRD §11 Q3, 429 storm): after 8 capacity failures in a row, stop calling the model
+    // for the rest of this run. Items wait for the next run; exits never depend on the model.
+    let transientStreak = 0;
+    let stormStopped = false;
     const work = async (it: (typeof queue)[number]) => {
       if (budgetHit) return;
-      if (Date.now() > deadline) {
+      if (stormStopped || Date.now() > deadline) {
         deferred++;
         return;
       }
@@ -284,6 +288,7 @@ export async function readAndScore(ctx: JobCtx, opts: { concurrency?: number; ti
         return;
       }
       if (!r.ok && r.code === "transient") {
+        if (++transientStreak >= 8) stormStopped = true;
         // Both models were unavailable (timeout, 429, 5xx): keep the item MAPPED for the next run, at most 3 runs.
         const row = await db.one(
           `update @news_items set score_parts = coalesce(score_parts, '{}'::jsonb) || jsonb_build_object('read_attempts', coalesce((score_parts->>'read_attempts')::int, 0) + 1), updated_at = now()
@@ -296,6 +301,7 @@ export async function readAndScore(ctx: JobCtx, opts: { concurrency?: number; ti
         } else inc(out, "retry_later");
         return;
       }
+      transientStreak = 0;
       if (!r.ok) {
         await setSkipped(db, it.id, r.code, r.detail, { prompt_version: r.promptVersion });
         out[r.code] = (out[r.code] ?? 0) + 1;
@@ -307,7 +313,7 @@ export async function readAndScore(ctx: JobCtx, opts: { concurrency?: number; ti
     const conc = opts.concurrency ?? 6;
     for (let i = 0; i < queue.length; i += conc) await Promise.all(queue.slice(i, i + conc).map(work));
     if (budgetHit) await applyMode(ctx, db, { kind: "budget_hit", detail: `daily model budget $${capUsd} reached (R32)` });
-    return { ...out, deferred };
+    return { ...out, deferred, ...(stormStopped ? { storm_paused: 1 } : {}) };
   });
 }
 
@@ -689,6 +695,11 @@ async function flatten(ctx: JobCtx, db: Db, why: string) {
 }
 
 async function closeRecord(db: Db, t: { id: string; entry_price: number; spy_entry_price: number | null }, exitPrice: number, at: Date, reason: string, spyNow: number | undefined) {
+  // Never record a close without a real exit price: the trade stays CLOSING and reconcile retries.
+  if (!(exitPrice > 0)) {
+    await audit(db, "monitor", "trade", t.id, null, { close_deferred: reason, why: "no exit price yet" }, "RECONCILE");
+    return;
+  }
   const ret = t.entry_price ? (exitPrice / t.entry_price - 1) * 100 : null;
   const spyRet = t.spy_entry_price && spyNow ? (spyNow / t.spy_entry_price - 1) * 100 : null;
   await db.q(
@@ -725,14 +736,19 @@ async function executeExit(ctx: JobCtx, db: Db, t: any, a: ExitAction): Promise<
   const spy = await ctx.broker.getQuote("SPY").catch(() => undefined);
   const n = (await db.one(`select count(*)::int n from @orders where trade_id = $1 and side = 'sell'`, [t.id])).n;
   if (a.kind === "close" || a.qty >= pos.qty) {
-    const cid = n === 0 ? `${t.id}-SELL` : `${t.id}-SELL-${n}`;
+    // A fresh client_order_id: earlier trims used -SELL-1..n, so never reuse one (a reuse returns the old order).
+    const cid = n === 0 ? `${t.id}-SELL` : `${t.id}-SELL-${n + 1}`;
     const o = await ctx.broker.submitMarketSell({ clientOrderId: cid, symbol: t.symbol, qty: pos.qty });
+    if (o.clientOrderId !== cid || o.side !== "sell" || o.type !== "market") {
+      await audit(db, "monitor", "trade", t.id, null, { exit_aborted: a.reason, why: `broker returned a different order (${o.clientOrderId}, ${o.type})` }, "ESCALATE");
+      return false;
+    }
     await saveOrder(db, t.id, cid, o, "simple");
     await db.q(`update @trades set state = 'CLOSING', exit_reason = $2, exit_order_id = $3, updated_at = now() where id = $1`, [t.id, a.reason, o.id]);
     await audit(db, "monitor", "trade", t.id, { state: "OPEN" }, { state: "CLOSING", reason: a.reason, detail: a.detail }, a.reason);
-    if (o.status === "filled") {
+    if (o.status === "filled" && o.filledAvgPrice) {
       const full = await db.one(`select id, entry_price::float, spy_entry_price::float from @trades where id = $1`, [t.id]);
-      await closeRecord(db, full, o.filledAvgPrice!, o.filledAt ?? ctx.now(), a.reason, spy?.last);
+      await closeRecord(db, full, o.filledAvgPrice, o.filledAt ?? ctx.now(), a.reason, spy?.last);
     }
     return true;
   }
@@ -794,8 +810,8 @@ async function reconcile(ctx: JobCtx, db: Db, rules: RuleSet) {
     }
     if (t.state === "CLOSING" && t.exit_order_id) {
       const o = await ctx.broker.getOrder(t.exit_order_id);
-      if (o?.status === "filled") {
-        await closeRecord(db, t, o.filledAvgPrice!, o.filledAt ?? now, t.exit_reason ?? "time_exit", spy?.last);
+      if (o?.status === "filled" && o.filledAvgPrice) {
+        await closeRecord(db, t, o.filledAvgPrice, o.filledAt ?? now, t.exit_reason ?? "time_exit", spy?.last);
         out.closed++;
       }
       continue;

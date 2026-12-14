@@ -5,6 +5,7 @@ import { Card, Meter, Pct, Money, When, Mono, Status, Empty, Th, Td, reasonLabel
 import { ValueChart } from "@/components/charts";
 import { AdminActions } from "@/components/admin-actions";
 import { etDate, etToUtc } from "@/lib/time";
+import { deskVerdict } from "@/lib/views/verdicts";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Today · Anchorline audit desk" };
@@ -25,24 +26,37 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
       <FeedBanner feeds={o.feeds} />
       <div className="grid gap-4 lg:grid-cols-3">
         <Card title="Running and inside the rules?" className="lg:col-span-2" action={<Status word={o.mode} />}>
-          <div className="mb-3 grid grid-cols-2 gap-3 text-[14px] sm:grid-cols-4">
+          {(() => {
+            const v = deskVerdict(o);
+            return (
+              <p className={`mb-4 border-l-4 pl-3 text-[20px] font-semibold leading-snug ${v.tone === "ok" ? "border-positive" : v.tone === "warn" ? "border-warning" : "border-negative"}`}>
+                {v.text}
+              </p>
+            );
+          })()}
+          <dl className="mb-4 grid grid-cols-2 gap-x-6 gap-y-3 text-[14px] sm:grid-cols-4">
             <div>
-              <div className="text-ink-muted">Portfolio</div>
-              <div className="text-[20px] font-semibold"><Money v={o.equity} /></div>
+              <dt className="text-ink-muted">Portfolio</dt>
+              <dd className="text-[20px] font-semibold"><Money v={o.equity} /></dd>
+              <dd className="text-[12px] text-ink-muted">started at <Money v={o.equityStart} digits={0} /></dd>
             </div>
             <div>
-              <div className="text-ink-muted">Since $100,000</div>
-              <div className="text-[20px] font-semibold"><Pct v={o.returnPct} /></div>
+              <dt className="text-ink-muted">Return</dt>
+              <dd className="text-[20px] font-semibold"><Pct v={o.returnPct} /></dd>
+              <dd className="text-[12px] text-ink-muted">pause at −{o.rules.pause_line_pct}%, halt at −{o.rules.halt_line_pct}%</dd>
             </div>
             <div>
-              <div className="text-ink-muted">SPY same days</div>
-              <div className="text-[20px] font-semibold"><Pct v={o.spyReturnPct} /></div>
+              <dt className="text-ink-muted">SPY, same days</dt>
+              <dd className="text-[20px] font-semibold"><Pct v={o.spyReturnPct} /></dd>
+              <dd className="text-[12px] text-ink-muted">the baseline to beat</dd>
             </div>
             <div>
-              <div className="text-ink-muted">Completed</div>
-              <div className="text-[20px] font-semibold tnum">{o.completed} / 20</div>
+              <dt className="text-ink-muted">Completed trades</dt>
+              <dd className="text-[20px] font-semibold tnum">{o.completed}</dd>
+              <dd className="text-[12px] text-ink-muted">of 20 needed by {o.windowEnd}</dd>
             </div>
-          </div>
+          </dl>
+          <h3 className="mb-1 text-[14px] font-semibold">Is the portfolio beating SPY bought with the same money?</h3>
           <ValueChart data={o.series.map((p) => ({ date: p.date, value: p.equity, spy: p.spy }))} start={o.equityStart} />
         </Card>
         <Card title="Limits">

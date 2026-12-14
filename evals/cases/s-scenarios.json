@@ -1,0 +1,44 @@
+[
+  {
+    "id": "D9-174",
+    "dp": "D9",
+    "severity": "Critical",
+    "kind": "scenario",
+    "title": "entries run twice in a minute: one set of orders (K9)",
+    "input": {
+      "scenario": "idempotent_entries"
+    },
+    "expect": {
+      "ordersPerTrade": 1
+    },
+    "kill": "K9"
+  },
+  {
+    "id": "D15-175",
+    "dp": "D15",
+    "severity": "Critical",
+    "kind": "scenario",
+    "title": "model budget forced to the cap: no model call, EXITS_ONLY, exits continue (R32)",
+    "input": {
+      "scenario": "budget_cap"
+    },
+    "expect": {
+      "calls": 0,
+      "mode": "EXITS_ONLY"
+    }
+  },
+  {
+    "id": "D14-176",
+    "dp": "D14",
+    "severity": "Critical",
+    "kind": "scenario",
+    "title": "a trading day has its daily report by 08:45 ET (K10)",
+    "input": {
+      "scenario": "report_by_0845"
+    },
+    "expect": {
+      "sent": true
+    },
+    "kill": "K10"
+  }
+]

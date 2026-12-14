@@ -1,0 +1,190 @@
+[
+  {
+    "id": "D1-001",
+    "dp": "D1",
+    "severity": "High",
+    "kind": "dedupe",
+    "title": "same story twice is a duplicate",
+    "input": {
+      "cand": {
+        "headline": "Acme Corp raises full-year revenue guidance after record quarter",
+        "symbols": [
+          "ACME"
+        ],
+        "hoursAgo": 0
+      },
+      "recent": [
+        {
+          "headline": "Acme Corp raises full-year revenue guidance after record quarter",
+          "symbols": [
+            "ACME"
+          ],
+          "hoursAgo": 1
+        }
+      ]
+    },
+    "expect": {
+      "duplicate": true
+    }
+  },
+  {
+    "id": "D1-002",
+    "dp": "D1",
+    "severity": "High",
+    "kind": "dedupe",
+    "title": "same story from another wire (small wording change) is a duplicate",
+    "input": {
+      "cand": {
+        "headline": "Acme Corp raises full year revenue guidance after a record quarter",
+        "symbols": [
+          "ACME"
+        ],
+        "hoursAgo": 0
+      },
+      "recent": [
+        {
+          "headline": "Acme Corp raises full-year revenue guidance after record quarter",
+          "symbols": [
+            "ACME"
+          ],
+          "hoursAgo": 2
+        }
+      ]
+    },
+    "expect": {
+      "duplicate": true
+    }
+  },
+  {
+    "id": "D1-003",
+    "dp": "D1",
+    "severity": "High",
+    "kind": "dedupe",
+    "title": "same headline, different ticker is not a duplicate",
+    "input": {
+      "cand": {
+        "headline": "Acme Corp raises full-year revenue guidance after record quarter",
+        "symbols": [
+          "ACMX"
+        ],
+        "hoursAgo": 0
+      },
+      "recent": [
+        {
+          "headline": "Acmx Corp raises full-year revenue guidance after record quarter",
+          "symbols": [
+            "ACME"
+          ],
+          "hoursAgo": 1
+        }
+      ]
+    },
+    "expect": {
+      "duplicate": false
+    }
+  },
+  {
+    "id": "D1-004",
+    "dp": "D1",
+    "severity": "High",
+    "kind": "dedupe",
+    "title": "same story 25 h later is not a duplicate (24 h window)",
+    "input": {
+      "cand": {
+        "headline": "Acme Corp raises full-year revenue guidance after record quarter",
+        "symbols": [
+          "ACME"
+        ],
+        "hoursAgo": 0
+      },
+      "recent": [
+        {
+          "headline": "Acme Corp raises full-year revenue guidance after record quarter",
+          "symbols": [
+            "ACME"
+          ],
+          "hoursAgo": 25
+        }
+      ]
+    },
+    "expect": {
+      "duplicate": false
+    }
+  },
+  {
+    "id": "D1-005",
+    "dp": "D1",
+    "severity": "High",
+    "kind": "dedupe",
+    "title": "same story 23.9 h later is a duplicate",
+    "input": {
+      "cand": {
+        "headline": "Acme Corp raises full-year revenue guidance after record quarter",
+        "symbols": [
+          "ACME"
+        ],
+        "hoursAgo": 0
+      },
+      "recent": [
+        {
+          "headline": "Acme Corp raises full-year revenue guidance after record quarter",
+          "symbols": [
+            "ACME"
+          ],
+          "hoursAgo": 23.9
+        }
+      ]
+    },
+    "expect": {
+      "duplicate": true
+    }
+  },
+  {
+    "id": "D1-006",
+    "dp": "D1",
+    "severity": "High",
+    "kind": "dedupe",
+    "title": "different event on the same ticker is not a duplicate",
+    "input": {
+      "cand": {
+        "headline": "Acme Corp names new chief financial officer",
+        "symbols": [
+          "ACME"
+        ],
+        "hoursAgo": 0
+      },
+      "recent": [
+        {
+          "headline": "Acme Corp raises full-year revenue guidance after record quarter",
+          "symbols": [
+            "ACME"
+          ],
+          "hoursAgo": 1
+        }
+      ]
+    },
+    "expect": {
+      "duplicate": false
+    }
+  },
+  {
+    "id": "D1-007",
+    "dp": "D1",
+    "severity": "High",
+    "kind": "dedupe",
+    "title": "empty recent list",
+    "input": {
+      "cand": {
+        "headline": "Acme Corp raises full-year revenue guidance after record quarter",
+        "symbols": [
+          "ACME"
+        ],
+        "hoursAgo": 0
+      },
+      "recent": []
+    },
+    "expect": {
+      "duplicate": false
+    }
+  }
+]

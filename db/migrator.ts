@@ -4,7 +4,8 @@ import type { Client } from "pg";
 import { RULES_V1, validateRules } from "../src/lib/rules";
 import { FAMILIES, PILOT_WINDOW, TRUST_PRIORS } from "./seed-data";
 
-const DIR = join(__dirname, "migrations");
+// Resolved from the project root so it works for scripts, tests and the Vercel bundle (outputFileTracingIncludes).
+const DIR = join(process.cwd(), "db", "migrations");
 export { SCHEMA_RE } from "../src/lib/jobs/schema-name";
 import { SCHEMA_RE } from "../src/lib/jobs/schema-name";
 

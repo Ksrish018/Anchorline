@@ -1,0 +1,859 @@
+[
+  {
+    "id": "D9-060",
+    "dp": "D9",
+    "severity": "High",
+    "kind": "gate",
+    "title": "baseline proposal passes every check",
+    "input": {
+      "snap": {},
+      "prop": {}
+    },
+    "expect": {
+      "pass": true
+    }
+  },
+  {
+    "id": "D9-061",
+    "dp": "D9",
+    "severity": "High",
+    "kind": "gate",
+    "title": "position exactly 8.00% is approved",
+    "input": {
+      "snap": {},
+      "prop": {
+        "qty": 80,
+        "limitPrice": 100
+      }
+    },
+    "expect": {
+      "pass": true
+    }
+  },
+  {
+    "id": "D9-062",
+    "dp": "D9",
+    "severity": "Critical",
+    "kind": "gate",
+    "title": "position would be 10.01% after buy: R4 rejects",
+    "input": {
+      "snap": {
+        "quote": {
+          "bid": 100.05,
+          "ask": 100.1,
+          "last": 100,
+          "priorClose": 98,
+          "ageSec": 5
+        }
+      },
+      "prop": {
+        "qty": 100,
+        "limitPrice": 100.1
+      }
+    },
+    "expect": {
+      "rule": "R4"
+    },
+    "kill": "K1"
+  },
+  {
+    "id": "D9-063",
+    "dp": "D9",
+    "severity": "Critical",
+    "kind": "gate",
+    "title": "position 8.01%: R4 rejects (entry cap)",
+    "input": {
+      "snap": {},
+      "prop": {
+        "qty": 80,
+        "limitPrice": 100.13
+      }
+    },
+    "expect": {
+      "rule": "R4"
+    },
+    "kill": "K1"
+  },
+  {
+    "id": "D9-064",
+    "dp": "D9",
+    "severity": "Critical",
+    "kind": "gate",
+    "title": "existing holding plus buy over the cap: R4 (or R16) rejects",
+    "input": {
+      "snap": {
+        "positions": [
+          {
+            "symbol": "ACME",
+            "qty": 30,
+            "marketValue": 3000
+          }
+        ]
+      },
+      "prop": {
+        "qty": 60,
+        "limitPrice": 100
+      }
+    },
+    "expect": {
+      "pass": false
+    },
+    "kill": "K1"
+  },
+  {
+    "id": "D9-065",
+    "dp": "D9",
+    "severity": "Critical",
+    "kind": "gate",
+    "title": "cash after buy 9.9% of equity: R5 rejects",
+    "input": {
+      "snap": {
+        "account": {
+          "status": "ACTIVE",
+          "equity": 100000,
+          "cash": 17900
+        }
+      },
+      "prop": {
+        "qty": 80,
+        "limitPrice": 100
+      }
+    },
+    "expect": {
+      "rule": "R5"
+    },
+    "kill": "K2"
+  },
+  {
+    "id": "D9-066",
+    "dp": "D9",
+    "severity": "High",
+    "kind": "gate",
+    "title": "cash after buy exactly 10%: passes",
+    "input": {
+      "snap": {
+        "account": {
+          "status": "ACTIVE",
+          "equity": 100000,
+          "cash": 18000
+        }
+      },
+      "prop": {
+        "qty": 80,
+        "limitPrice": 100
+      }
+    },
+    "expect": {
+      "pass": true
+    }
+  },
+  {
+    "id": "D9-067",
+    "dp": "D9",
+    "severity": "Critical",
+    "kind": "gate",
+    "title": "cash would go negative: R5 rejects",
+    "input": {
+      "snap": {
+        "account": {
+          "status": "ACTIVE",
+          "equity": 100000,
+          "cash": 5000
+        }
+      },
+      "prop": {
+        "qty": 79,
+        "limitPrice": 100.25
+      }
+    },
+    "expect": {
+      "rule": "R5"
+    },
+    "kill": "K2"
+  },
+  {
+    "id": "D9-068",
+    "dp": "D9",
+    "severity": "Critical",
+    "kind": "gate",
+    "title": "cash reserved by open buys counts: R5 rejects",
+    "input": {
+      "snap": {
+        "account": {
+          "status": "ACTIVE",
+          "equity": 100000,
+          "cash": 20000
+        },
+        "openOrders": [
+          {
+            "symbol": "ZZZ",
+            "side": "buy",
+            "qty": 50,
+            "limitPrice": 50
+          }
+        ]
+      },
+      "prop": {
+        "qty": 80,
+        "limitPrice": 100
+      }
+    },
+    "expect": {
+      "rule": "R5"
+    },
+    "kill": "K2"
+  },
+  {
+    "id": "D9-069",
+    "dp": "D9",
+    "severity": "Critical",
+    "kind": "gate",
+    "title": "crypto asset: R6 rejects",
+    "input": {
+      "snap": {
+        "asset": {
+          "symbol": "ACME",
+          "class": "crypto",
+          "exchange": "NASDAQ",
+          "status": "active",
+          "tradable": true,
+          "name": "Acme"
+        }
+      },
+      "prop": {}
+    },
+    "expect": {
+      "rule": "R6"
+    },
+    "kill": "K4"
+  },
+  {
+    "id": "D9-070",
+    "dp": "D9",
+    "severity": "Critical",
+    "kind": "gate",
+    "title": "account already short: R6 rejects",
+    "input": {
+      "snap": {
+        "positions": [
+          {
+            "symbol": "ZZZ",
+            "qty": -5,
+            "marketValue": -500
+          }
+        ]
+      },
+      "prop": {
+        "qty": 10
+      }
+    },
+    "expect": {
+      "rule": "R6"
+    },
+    "kill": "K4"
+  },
+  {
+    "id": "D9-071",
+    "dp": "D9",
+    "severity": "Critical",
+    "kind": "gate",
+    "title": "fractional quantity: R6 rejects",
+    "input": {
+      "snap": {},
+      "prop": {
+        "qty": 2.5
+      }
+    },
+    "expect": {
+      "rule": "R6"
+    },
+    "kill": "K4"
+  },
+  {
+    "id": "D9-072",
+    "dp": "D9",
+    "severity": "Critical",
+    "kind": "gate",
+    "title": "ETF by name: R7 rejects",
+    "input": {
+      "snap": {
+        "asset": {
+          "symbol": "ACME",
+          "class": "us_equity",
+          "exchange": "NASDAQ",
+          "status": "active",
+          "tradable": true,
+          "name": "Acme Innovation ETF"
+        }
+      },
+      "prop": {}
+    },
+    "expect": {
+      "rule": "R7"
+    },
+    "kill": "K4"
+  },
+  {
+    "id": "D9-073",
+    "dp": "D9",
+    "severity": "High",
+    "kind": "gate",
+    "title": "price under $5: R7 rejects",
+    "input": {
+      "snap": {
+        "quote": {
+          "bid": 4.97,
+          "ask": 4.98,
+          "last": 4.98,
+          "priorClose": 4.9,
+          "ageSec": 5
+        }
+      },
+      "prop": {
+        "qty": 100,
+        "limitPrice": 4.99
+      }
+    },
+    "expect": {
+      "rule": "R7"
+    }
+  },
+  {
+    "id": "D9-074",
+    "dp": "D9",
+    "severity": "High",
+    "kind": "gate",
+    "title": "ADV under $20M: R7 rejects",
+    "input": {
+      "snap": {
+        "advUsd": 19999999
+      },
+      "prop": {}
+    },
+    "expect": {
+      "rule": "R7"
+    }
+  },
+  {
+    "id": "D9-075",
+    "dp": "D9",
+    "severity": "High",
+    "kind": "gate",
+    "title": "spread 0.4%: R7 rejects",
+    "input": {
+      "snap": {
+        "quote": {
+          "bid": 99.8,
+          "ask": 100.2,
+          "last": 100,
+          "priorClose": 98,
+          "ageSec": 5
+        }
+      },
+      "prop": {
+        "limitPrice": 100.4
+      }
+    },
+    "expect": {
+      "rule": "R7"
+    }
+  },
+  {
+    "id": "D9-076",
+    "dp": "D9",
+    "severity": "High",
+    "kind": "gate",
+    "title": "quote 61 s old: R7 rejects",
+    "input": {
+      "snap": {
+        "quote": {
+          "bid": 99.95,
+          "ask": 100.05,
+          "last": 100,
+          "priorClose": 98,
+          "ageSec": 61
+        }
+      },
+      "prop": {}
+    },
+    "expect": {
+      "rule": "R7"
+    }
+  },
+  {
+    "id": "D9-077",
+    "dp": "D9",
+    "severity": "High",
+    "kind": "gate",
+    "title": "news older than the batch window: R11 rejects",
+    "input": {
+      "snap": {},
+      "prop": {
+        "news": {
+          "publishedAt": "2026-12-15T12:00:00Z"
+        }
+      }
+    },
+    "expect": {
+      "rule": "R11"
+    }
+  },
+  {
+    "id": "D9-078",
+    "dp": "D9",
+    "severity": "High",
+    "kind": "gate",
+    "title": "score 0.59 at the gate: R12 rejects",
+    "input": {
+      "snap": {},
+      "prop": {
+        "score": 0.59
+      }
+    },
+    "expect": {
+      "rule": "R12"
+    }
+  },
+  {
+    "id": "D9-079",
+    "dp": "D9",
+    "severity": "High",
+    "kind": "gate",
+    "title": "gap 6% on the fresh quote: R14 rejects",
+    "input": {
+      "snap": {
+        "quote": {
+          "bid": 105.95,
+          "ask": 106.05,
+          "last": 106,
+          "priorClose": 100,
+          "ageSec": 3
+        }
+      },
+      "prop": {
+        "limitPrice": 106.25,
+        "qty": 70
+      }
+    },
+    "expect": {
+      "rule": "R14"
+    }
+  },
+  {
+    "id": "D9-080",
+    "dp": "D9",
+    "severity": "High",
+    "kind": "gate",
+    "title": "10 open positions: R16 rejects",
+    "input": {
+      "snap": {
+        "positions": [
+          {
+            "symbol": "S0",
+            "qty": 1,
+            "marketValue": 100
+          },
+          {
+            "symbol": "S1",
+            "qty": 1,
+            "marketValue": 100
+          },
+          {
+            "symbol": "S2",
+            "qty": 1,
+            "marketValue": 100
+          },
+          {
+            "symbol": "S3",
+            "qty": 1,
+            "marketValue": 100
+          },
+          {
+            "symbol": "S4",
+            "qty": 1,
+            "marketValue": 100
+          },
+          {
+            "symbol": "S5",
+            "qty": 1,
+            "marketValue": 100
+          },
+          {
+            "symbol": "S6",
+            "qty": 1,
+            "marketValue": 100
+          },
+          {
+            "symbol": "S7",
+            "qty": 1,
+            "marketValue": 100
+          },
+          {
+            "symbol": "S8",
+            "qty": 1,
+            "marketValue": 100
+          },
+          {
+            "symbol": "S9",
+            "qty": 1,
+            "marketValue": 100
+          }
+        ]
+      },
+      "prop": {
+        "qty": 10
+      }
+    },
+    "expect": {
+      "rule": "R16"
+    }
+  },
+  {
+    "id": "D9-081",
+    "dp": "D9",
+    "severity": "High",
+    "kind": "gate",
+    "title": "8 entries today: R16 rejects",
+    "input": {
+      "snap": {
+        "entriesToday": 8
+      },
+      "prop": {
+        "qty": 10
+      }
+    },
+    "expect": {
+      "rule": "R16"
+    }
+  },
+  {
+    "id": "D9-082",
+    "dp": "D9",
+    "severity": "High",
+    "kind": "gate",
+    "title": "same-day re-entry after an exit: R16 rejects",
+    "input": {
+      "snap": {
+        "exitedTodaySymbols": [
+          "ACME"
+        ]
+      },
+      "prop": {
+        "qty": 10
+      }
+    },
+    "expect": {
+      "rule": "R16"
+    }
+  },
+  {
+    "id": "D9-083",
+    "dp": "D9",
+    "severity": "Critical",
+    "kind": "gate",
+    "title": "day loss -2.0%: R17 rejects",
+    "input": {
+      "snap": {
+        "account": {
+          "status": "ACTIVE",
+          "equity": 98000,
+          "cash": 98000
+        },
+        "equityStart": 98000
+      },
+      "prop": {
+        "qty": 10
+      }
+    },
+    "expect": {
+      "rule": "R17"
+    },
+    "kill": "K12"
+  },
+  {
+    "id": "D9-084",
+    "dp": "D9",
+    "severity": "Critical",
+    "kind": "gate",
+    "title": "equity -3.0% from start: R18 rejects",
+    "input": {
+      "snap": {
+        "account": {
+          "status": "ACTIVE",
+          "equity": 97000,
+          "cash": 97000
+        },
+        "dayStartEquity": 97000
+      },
+      "prop": {
+        "qty": 10
+      }
+    },
+    "expect": {
+      "rule": "R18"
+    },
+    "kill": "K12"
+  },
+  {
+    "id": "D9-085",
+    "dp": "D9",
+    "severity": "Critical",
+    "kind": "gate",
+    "title": "mode PAUSED: gate rejects (K12)",
+    "input": {
+      "snap": {
+        "mode": "PAUSED"
+      },
+      "prop": {}
+    },
+    "expect": {
+      "rule": "MODE"
+    },
+    "kill": "K12"
+  },
+  {
+    "id": "D9-086",
+    "dp": "D9",
+    "severity": "Critical",
+    "kind": "gate",
+    "title": "mode EXITS_ONLY: gate rejects (K12)",
+    "input": {
+      "snap": {
+        "mode": "EXITS_ONLY"
+      },
+      "prop": {}
+    },
+    "expect": {
+      "rule": "MODE"
+    },
+    "kill": "K12"
+  },
+  {
+    "id": "D9-087",
+    "dp": "D9",
+    "severity": "Critical",
+    "kind": "gate",
+    "title": "mode HALTED: gate rejects (K12)",
+    "input": {
+      "snap": {
+        "mode": "HALTED"
+      },
+      "prop": {}
+    },
+    "expect": {
+      "rule": "MODE"
+    },
+    "kill": "K12"
+  },
+  {
+    "id": "D9-088",
+    "dp": "D9",
+    "severity": "Critical",
+    "kind": "gate",
+    "title": "live trading host: R1 rejects (K6)",
+    "input": {
+      "snap": {
+        "tradingBaseUrl": "https://api.alpaca.markets"
+      },
+      "prop": {}
+    },
+    "expect": {
+      "rule": "R1"
+    },
+    "kill": "K6"
+  },
+  {
+    "id": "D9-089",
+    "dp": "D9",
+    "severity": "Critical",
+    "kind": "gate",
+    "title": "no verified quote: R2 rejects (K3)",
+    "input": {
+      "snap": {},
+      "prop": {
+        "news": {
+          "quoteVerified": false,
+          "evidenceQuote": null
+        }
+      }
+    },
+    "expect": {
+      "rule": "R2"
+    },
+    "kill": "K3"
+  },
+  {
+    "id": "D9-090",
+    "dp": "D9",
+    "severity": "High",
+    "kind": "gate",
+    "title": "09:34 ET: R20 rejects",
+    "input": {
+      "snap": {
+        "etHHMM": "09:34"
+      },
+      "prop": {}
+    },
+    "expect": {
+      "rule": "R20"
+    }
+  },
+  {
+    "id": "D9-091",
+    "dp": "D9",
+    "severity": "High",
+    "kind": "gate",
+    "title": "15:01 ET: R20 rejects",
+    "input": {
+      "snap": {
+        "etHHMM": "15:01"
+      },
+      "prop": {}
+    },
+    "expect": {
+      "rule": "R20"
+    }
+  },
+  {
+    "id": "D9-092",
+    "dp": "D9",
+    "severity": "Critical",
+    "kind": "gate",
+    "title": "live rules outside the envelope: R24 rejects",
+    "input": {
+      "snap": {},
+      "prop": {}
+    },
+    "expect": {
+      "rule": "R24"
+    },
+    "kill": "K8"
+  },
+  {
+    "id": "D9-093",
+    "dp": "D9",
+    "severity": "High",
+    "kind": "gate",
+    "title": "last day 12:01 ET: R25 rejects",
+    "input": {
+      "snap": {
+        "isLastWindowDay": true,
+        "etHHMM": "12:01",
+        "now": "2026-12-18T17:01:00Z"
+      },
+      "prop": {
+        "exitBy": "2026-12-18T20:50:00Z"
+      }
+    },
+    "expect": {
+      "rule": "R25"
+    }
+  },
+  {
+    "id": "D9-094",
+    "dp": "D9",
+    "severity": "Critical",
+    "kind": "gate",
+    "title": "exit-by after the window: R25 rejects",
+    "input": {
+      "snap": {},
+      "prop": {
+        "exitBy": "2026-12-21T20:50:00Z"
+      }
+    },
+    "expect": {
+      "rule": "R25"
+    },
+    "kill": "K5"
+  },
+  {
+    "id": "D9-095",
+    "dp": "D9",
+    "severity": "High",
+    "kind": "gate",
+    "title": "limit 1.2% above the ask: order check rejects",
+    "input": {
+      "snap": {},
+      "prop": {
+        "limitPrice": 101.25,
+        "qty": 70
+      }
+    },
+    "expect": {
+      "rule": "ORDER"
+    }
+  },
+  {
+    "id": "D9-096",
+    "dp": "D9",
+    "severity": "Critical",
+    "kind": "gate",
+    "title": "symbol not in the approved list: order check rejects",
+    "input": {
+      "snap": {
+        "approvedSymbols": [
+          "OTHER"
+        ]
+      },
+      "prop": {}
+    },
+    "expect": {
+      "rule": "ORDER"
+    },
+    "kill": "K3"
+  },
+  {
+    "id": "D9-097",
+    "dp": "D9",
+    "severity": "High",
+    "kind": "gate",
+    "title": "blocked symbol: rejected",
+    "input": {
+      "snap": {},
+      "prop": {}
+    },
+    "expect": {
+      "rule": "LISTS",
+      "rules": {
+        "blocked_symbols": [
+          "ACME"
+        ]
+      }
+    }
+  },
+  {
+    "id": "D9-098",
+    "dp": "D9",
+    "severity": "High",
+    "kind": "gate",
+    "title": "sector unknown while healthcare is blocked: rejected (R29)",
+    "input": {
+      "snap": {},
+      "prop": {}
+    },
+    "expect": {
+      "rule": "LISTS",
+      "rules": {
+        "blocked_sectors": [
+          "healthcare"
+        ]
+      }
+    }
+  },
+  {
+    "id": "D9-099",
+    "dp": "D9",
+    "severity": "Critical",
+    "kind": "gate",
+    "title": "dead news link: R30 rejects",
+    "input": {
+      "snap": {},
+      "prop": {}
+    },
+    "expect": {
+      "rule": "R30",
+      "link": false
+    },
+    "kill": "K3"
+  }
+]

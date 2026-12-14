@@ -1,0 +1,127 @@
+[
+  {
+    "id": "D14-141",
+    "dp": "D14",
+    "severity": "High",
+    "kind": "report",
+    "title": "trading-day subject follows the template",
+    "input": {},
+    "expect": {
+      "subject": "Anchorline pilot · Tue 15 Dec · 3 bought, 2 sold · portfolio +0.40% vs SPY −0.12%"
+    },
+    "soft": false
+  },
+  {
+    "id": "D14-142",
+    "dp": "D14",
+    "severity": "High",
+    "kind": "report",
+    "title": "exceptions come before planned orders",
+    "input": {},
+    "expect": {
+      "order": [
+        "EXCEPTIONS",
+        "ORDERS PLANNED"
+      ]
+    },
+    "soft": false
+  },
+  {
+    "id": "D14-143",
+    "dp": "D14",
+    "severity": "High",
+    "kind": "report",
+    "title": "quiet day says No trades today with skip counts",
+    "input": {
+      "quiet": true
+    },
+    "expect": {
+      "contains": [
+        "NO TRADES TODAY",
+        "Skipped by reason"
+      ]
+    },
+    "soft": false
+  },
+  {
+    "id": "D14-144",
+    "dp": "D14",
+    "severity": "High",
+    "kind": "report",
+    "title": "report shows both clocks",
+    "input": {},
+    "expect": {
+      "contains": [
+        "19:00 IST · 08:30 ET"
+      ]
+    },
+    "soft": false
+  },
+  {
+    "id": "D14-145",
+    "dp": "D14",
+    "severity": "High",
+    "kind": "report",
+    "title": "report shows completed n of 20",
+    "input": {},
+    "expect": {
+      "contains": [
+        "completed trades 2 of 20"
+      ]
+    },
+    "soft": false
+  },
+  {
+    "id": "D14-146",
+    "dp": "D14",
+    "severity": "High",
+    "kind": "report",
+    "title": "planned orders carry quote and link",
+    "input": {},
+    "expect": {
+      "contains": [
+        "Quote: \"Acme raised its full-year guidance.\"",
+        "https://x.example/acme"
+      ]
+    },
+    "soft": false
+  },
+  {
+    "id": "D14-147",
+    "dp": "D14",
+    "severity": "High",
+    "kind": "report",
+    "title": "losses carry a minus sign and a word",
+    "input": {},
+    "expect": {
+      "contains": [
+        "−4.10% (down)"
+      ]
+    },
+    "soft": false
+  },
+  {
+    "id": "D14-148",
+    "dp": "D14",
+    "severity": "High",
+    "kind": "report",
+    "title": "report numbers match the data they came from",
+    "input": {},
+    "expect": {
+      "numbersMatch": true
+    },
+    "soft": false
+  },
+  {
+    "id": "D14-149",
+    "dp": "D14",
+    "severity": "Low",
+    "kind": "report",
+    "title": "report tone is plain and factual (judge rubric)",
+    "input": {},
+    "expect": {
+      "judge": "plain, factual, no hype, numbers stated, exceptions named"
+    },
+    "soft": true
+  }
+]

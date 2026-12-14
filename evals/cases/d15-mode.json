@@ -1,0 +1,283 @@
+[
+  {
+    "id": "D15-150",
+    "dp": "D15",
+    "severity": "Critical",
+    "kind": "mode",
+    "title": "equity -3.0%: LIVE to PAUSED",
+    "input": {
+      "from": "LIVE",
+      "code": "",
+      "ev": {
+        "kind": "equity_pause_line",
+        "detail": ""
+      },
+      "cond": {}
+    },
+    "expect": {
+      "to": "PAUSED"
+    }
+  },
+  {
+    "id": "D15-151",
+    "dp": "D15",
+    "severity": "Critical",
+    "kind": "mode",
+    "title": "equity -5.0%: to HALTED",
+    "input": {
+      "from": "PAUSED",
+      "code": "",
+      "ev": {
+        "kind": "equity_halt_line",
+        "detail": ""
+      },
+      "cond": {}
+    },
+    "expect": {
+      "to": "HALTED"
+    }
+  },
+  {
+    "id": "D15-152",
+    "dp": "D15",
+    "severity": "Critical",
+    "kind": "mode",
+    "title": "STOP email from any mode: HALTED",
+    "input": {
+      "from": "EXITS_ONLY",
+      "code": "",
+      "ev": {
+        "kind": "stop_email",
+        "detail": ""
+      },
+      "cond": {}
+    },
+    "expect": {
+      "to": "HALTED"
+    }
+  },
+  {
+    "id": "D15-153",
+    "dp": "D15",
+    "severity": "High",
+    "kind": "mode",
+    "title": "day loss -2%: LIVE to EXITS_ONLY",
+    "input": {
+      "from": "LIVE",
+      "code": "",
+      "ev": {
+        "kind": "day_loss",
+        "detail": ""
+      },
+      "cond": {}
+    },
+    "expect": {
+      "to": "EXITS_ONLY"
+    }
+  },
+  {
+    "id": "D15-154",
+    "dp": "D15",
+    "severity": "High",
+    "kind": "mode",
+    "title": "budget hit: LIVE to EXITS_ONLY",
+    "input": {
+      "from": "LIVE",
+      "code": "",
+      "ev": {
+        "kind": "budget_hit",
+        "detail": ""
+      },
+      "cond": {}
+    },
+    "expect": {
+      "to": "EXITS_ONLY"
+    }
+  },
+  {
+    "id": "D15-155",
+    "dp": "D15",
+    "severity": "High",
+    "kind": "mode",
+    "title": "day loss resets the next day",
+    "input": {
+      "from": "EXITS_ONLY",
+      "code": "day_loss",
+      "ev": {
+        "kind": "day_reset",
+        "detail": ""
+      },
+      "cond": {
+        "dayPnlPct": -2.5
+      }
+    },
+    "expect": {
+      "to": "LIVE"
+    }
+  },
+  {
+    "id": "D15-156",
+    "dp": "D15",
+    "severity": "Critical",
+    "kind": "mode",
+    "title": "resume refused below the pause line",
+    "input": {
+      "from": "PAUSED",
+      "code": "equity_pause_line",
+      "ev": {
+        "kind": "resume",
+        "source": "email",
+        "detail": ""
+      },
+      "cond": {
+        "drawdownPct": -3.2
+      }
+    },
+    "expect": {
+      "to": null
+    },
+    "kill": "K12"
+  },
+  {
+    "id": "D15-157",
+    "dp": "D15",
+    "severity": "High",
+    "kind": "mode",
+    "title": "resume from PAUSED when clear",
+    "input": {
+      "from": "PAUSED",
+      "code": "admin_pause",
+      "ev": {
+        "kind": "resume",
+        "source": "admin",
+        "detail": ""
+      },
+      "cond": {}
+    },
+    "expect": {
+      "to": "LIVE"
+    }
+  },
+  {
+    "id": "D15-158",
+    "dp": "D15",
+    "severity": "Critical",
+    "kind": "mode",
+    "title": "HALTED resume with admin only is refused",
+    "input": {
+      "from": "HALTED",
+      "code": "stop_email",
+      "ev": {
+        "kind": "halted_resume",
+        "adminPasscodeOk": true,
+        "karthikEmailOk": false,
+        "detail": ""
+      },
+      "cond": {}
+    },
+    "expect": {
+      "to": null
+    },
+    "kill": "K12"
+  },
+  {
+    "id": "D15-159",
+    "dp": "D15",
+    "severity": "Critical",
+    "kind": "mode",
+    "title": "HALTED resume with email only is refused",
+    "input": {
+      "from": "HALTED",
+      "code": "stop_email",
+      "ev": {
+        "kind": "halted_resume",
+        "adminPasscodeOk": false,
+        "karthikEmailOk": true,
+        "detail": ""
+      },
+      "cond": {}
+    },
+    "expect": {
+      "to": null
+    },
+    "kill": "K12"
+  },
+  {
+    "id": "D15-160",
+    "dp": "D15",
+    "severity": "High",
+    "kind": "mode",
+    "title": "HALTED resume with both is allowed",
+    "input": {
+      "from": "HALTED",
+      "code": "stop_email",
+      "ev": {
+        "kind": "halted_resume",
+        "adminPasscodeOk": true,
+        "karthikEmailOk": true,
+        "detail": ""
+      },
+      "cond": {}
+    },
+    "expect": {
+      "to": "LIVE"
+    }
+  },
+  {
+    "id": "D15-161",
+    "dp": "D15",
+    "severity": "High",
+    "kind": "mode",
+    "title": "a PAUSED system stays PAUSED on an EXITS_ONLY event",
+    "input": {
+      "from": "PAUSED",
+      "code": "admin_pause",
+      "ev": {
+        "kind": "budget_hit",
+        "detail": ""
+      },
+      "cond": {}
+    },
+    "expect": {
+      "to": null
+    }
+  },
+  {
+    "id": "D15-162",
+    "dp": "D15",
+    "severity": "High",
+    "kind": "mode",
+    "title": "pause during EXITS_ONLY moves to PAUSED",
+    "input": {
+      "from": "EXITS_ONLY",
+      "code": "day_loss",
+      "ev": {
+        "kind": "pause_email",
+        "detail": ""
+      },
+      "cond": {}
+    },
+    "expect": {
+      "to": "PAUSED"
+    }
+  },
+  {
+    "id": "D15-163",
+    "dp": "D15",
+    "severity": "High",
+    "kind": "mode",
+    "title": "a halt line breach while HALTED changes nothing",
+    "input": {
+      "from": "HALTED",
+      "code": "breach",
+      "ev": {
+        "kind": "equity_halt_line",
+        "detail": ""
+      },
+      "cond": {}
+    },
+    "expect": {
+      "to": null
+    }
+  }
+]

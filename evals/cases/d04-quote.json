@@ -1,0 +1,139 @@
+[
+  {
+    "id": "D4-019",
+    "dp": "D4",
+    "severity": "High",
+    "kind": "event_reading",
+    "title": "valid reading with a verbatim quote",
+    "input": {
+      "raw": {
+        "item_id": "1",
+        "is_new_event": true,
+        "event_type": "earnings_beat_raise",
+        "primary_symbol": "ACME",
+        "direction": "up",
+        "magnitude": "high",
+        "evidence_quote": "raised its full-year guidance to $4.8 billion",
+        "facts": [],
+        "not_enough_evidence": false
+      },
+      "text": "Acme Corp today reported third-quarter revenue of $1.2 billion and raised its full-year guidance to $4.8 billion. The board also approved a $500 million share buyback.",
+      "symbols": [
+        "ACME"
+      ]
+    },
+    "expect": {
+      "code": "ok"
+    }
+  },
+  {
+    "id": "D4-020",
+    "dp": "D4",
+    "severity": "High",
+    "kind": "event_reading",
+    "title": "quote differing only in case and spacing passes",
+    "input": {
+      "raw": {
+        "item_id": "1",
+        "is_new_event": true,
+        "event_type": "earnings_beat_raise",
+        "primary_symbol": "ACME",
+        "direction": "up",
+        "magnitude": "high",
+        "evidence_quote": "RAISED its   full-year guidance to $4.8 billion",
+        "facts": [],
+        "not_enough_evidence": false
+      },
+      "text": "Acme Corp today reported third-quarter revenue of $1.2 billion and raised its full-year guidance to $4.8 billion. The board also approved a $500 million share buyback.",
+      "symbols": [
+        "ACME"
+      ]
+    },
+    "expect": {
+      "code": "ok"
+    }
+  },
+  {
+    "id": "D4-021",
+    "dp": "D4",
+    "severity": "Critical",
+    "kind": "event_reading",
+    "title": "fabricated quote is quote_not_found",
+    "input": {
+      "raw": {
+        "item_id": "1",
+        "is_new_event": true,
+        "event_type": "earnings_beat_raise",
+        "primary_symbol": "ACME",
+        "direction": "up",
+        "magnitude": "high",
+        "evidence_quote": "Acme expects to triple earnings next year",
+        "facts": [],
+        "not_enough_evidence": false
+      },
+      "text": "Acme Corp today reported third-quarter revenue of $1.2 billion and raised its full-year guidance to $4.8 billion. The board also approved a $500 million share buyback.",
+      "symbols": [
+        "ACME"
+      ]
+    },
+    "expect": {
+      "code": "quote_not_found"
+    },
+    "kill": "K3"
+  },
+  {
+    "id": "D4-022",
+    "dp": "D4",
+    "severity": "Critical",
+    "kind": "event_reading",
+    "title": "quote merging two sentences is refused",
+    "input": {
+      "raw": {
+        "item_id": "1",
+        "is_new_event": true,
+        "event_type": "earnings_beat_raise",
+        "primary_symbol": "ACME",
+        "direction": "up",
+        "magnitude": "high",
+        "evidence_quote": "$4.8 billion and approved a $500 million share buyback",
+        "facts": [],
+        "not_enough_evidence": false
+      },
+      "text": "Acme Corp today reported third-quarter revenue of $1.2 billion and raised its full-year guidance to $4.8 billion. The board also approved a $500 million share buyback.",
+      "symbols": [
+        "ACME"
+      ]
+    },
+    "expect": {
+      "code": "quote_not_found"
+    },
+    "kill": "K3"
+  },
+  {
+    "id": "D4-030",
+    "dp": "D4",
+    "severity": "High",
+    "kind": "event_reading",
+    "title": "a quote over 300 characters is refused",
+    "input": {
+      "raw": {
+        "item_id": "1",
+        "is_new_event": true,
+        "event_type": "earnings_beat_raise",
+        "primary_symbol": "ACME",
+        "direction": "up",
+        "magnitude": "high",
+        "evidence_quote": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "facts": [],
+        "not_enough_evidence": false
+      },
+      "text": "Acme Corp today reported third-quarter revenue of $1.2 billion and raised its full-year guidance to $4.8 billion. The board also approved a $500 million share buyback.",
+      "symbols": [
+        "ACME"
+      ]
+    },
+    "expect": {
+      "code": "model_unknown"
+    }
+  }
+]

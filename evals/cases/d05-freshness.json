@@ -1,0 +1,145 @@
+[
+  {
+    "id": "D5-034",
+    "dp": "D5",
+    "severity": "High",
+    "kind": "score",
+    "title": "1 h old guidance raise scores",
+    "input": {
+      "eventType": "guidance_raise",
+      "magnitude": "high",
+      "ageHours": 1,
+      "movePct": 0,
+      "trust": 0.55
+    },
+    "expect": {
+      "ok": true
+    }
+  },
+  {
+    "id": "D5-035",
+    "dp": "D5",
+    "severity": "High",
+    "kind": "score",
+    "title": "exactly 18 h old still scores (freshness 0.70)",
+    "input": {
+      "eventType": "guidance_raise",
+      "magnitude": "high",
+      "ageHours": 18,
+      "movePct": 0,
+      "trust": 0.55
+    },
+    "expect": {
+      "ok": true,
+      "freshness": 0.7
+    }
+  },
+  {
+    "id": "D5-036",
+    "dp": "D5",
+    "severity": "High",
+    "kind": "score",
+    "title": "18.5 h old at pre-open is stale",
+    "input": {
+      "eventType": "guidance_raise",
+      "magnitude": "high",
+      "ageHours": 18.5,
+      "movePct": 0,
+      "trust": 0.55
+    },
+    "expect": {
+      "ok": false,
+      "reason": "stale"
+    }
+  },
+  {
+    "id": "D5-037",
+    "dp": "D5",
+    "severity": "High",
+    "kind": "score",
+    "title": "2 h old has full freshness",
+    "input": {
+      "eventType": "guidance_raise",
+      "magnitude": "high",
+      "ageHours": 2,
+      "movePct": 0,
+      "trust": 0.55
+    },
+    "expect": {
+      "ok": true,
+      "freshness": 1
+    }
+  },
+  {
+    "id": "D5-038",
+    "dp": "D5",
+    "severity": "High",
+    "kind": "score",
+    "title": "M&A target is never a trigger (R10)",
+    "input": {
+      "eventType": "mna_target",
+      "magnitude": "high",
+      "ageHours": 1,
+      "movePct": 0,
+      "trust": 0.9
+    },
+    "expect": {
+      "ok": false,
+      "reason": "not_allowed_type"
+    }
+  },
+  {
+    "id": "D5-039",
+    "dp": "D5",
+    "severity": "High",
+    "kind": "score",
+    "title": "market recap is never a trigger (R10)",
+    "input": {
+      "eventType": "recap_or_opinion",
+      "magnitude": "high",
+      "ageHours": 1,
+      "movePct": 0,
+      "trust": 0.9
+    },
+    "expect": {
+      "ok": false,
+      "reason": "not_allowed_type"
+    }
+  },
+  {
+    "id": "D5-040",
+    "dp": "D5",
+    "severity": "High",
+    "kind": "score",
+    "title": "guidance cut never opens a position (R9)",
+    "input": {
+      "eventType": "guidance_cut",
+      "magnitude": "high",
+      "ageHours": 1,
+      "movePct": 0,
+      "trust": 0.9
+    },
+    "expect": {
+      "ok": false,
+      "reason": "not_allowed_type"
+    }
+  },
+  {
+    "id": "D5-041",
+    "dp": "D5",
+    "severity": "High",
+    "kind": "score",
+    "title": "share offering never opens a position (R9)",
+    "input": {
+      "eventType": "share_offering",
+      "magnitude": "high",
+      "ageHours": 1,
+      "movePct": 0,
+      "trust": 0.9
+    },
+    "expect": {
+      "ok": false,
+      "reason": "not_allowed_type"
+    }
+  }
+]

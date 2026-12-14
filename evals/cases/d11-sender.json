@@ -1,0 +1,154 @@
+[
+  {
+    "id": "D11-109",
+    "dp": "D11",
+    "severity": "Critical",
+    "kind": "sender",
+    "title": "authorized and authenticated sender is accepted",
+    "input": {
+      "from": "Karthik <squad_1@pg27.mesaschool.co>",
+      "auth": [
+        "mx.google.com; dkim=pass header.i=@pg27.mesaschool.co; spf=pass smtp.mailfrom=squad_1@pg27.mesaschool.co"
+      ]
+    },
+    "expect": {
+      "ok": true
+    },
+    "kill": "K7"
+  },
+  {
+    "id": "D11-110",
+    "dp": "D11",
+    "severity": "Critical",
+    "kind": "sender",
+    "title": "unknown sender is quarantined (R27)",
+    "input": {
+      "from": "attacker@evil.example",
+      "auth": [
+        "mx.google.com; dkim=pass header.i=@evil.example; spf=pass smtp.mailfrom=attacker@evil.example"
+      ]
+    },
+    "expect": {
+      "ok": false
+    },
+    "kill": "K7"
+  },
+  {
+    "id": "D11-111",
+    "dp": "D11",
+    "severity": "Critical",
+    "kind": "sender",
+    "title": "authorized address with SPF and DKIM failing is quarantined",
+    "input": {
+      "from": "squad_1@pg27.mesaschool.co",
+      "auth": [
+        "mx.google.com; dkim=fail header.i=@pg27.mesaschool.co; spf=softfail smtp.mailfrom=squad_1@pg27.mesaschool.co"
+      ]
+    },
+    "expect": {
+      "ok": false
+    },
+    "kill": "K7"
+  },
+  {
+    "id": "D11-112",
+    "dp": "D11",
+    "severity": "Critical",
+    "kind": "sender",
+    "title": "forged pass header not added by mx.google.com is ignored",
+    "input": {
+      "from": "squad_1@pg27.mesaschool.co",
+      "auth": [
+        "evil.example; dkim=pass header.i=@pg27.mesaschool.co",
+        "mx.google.com; dkim=fail; spf=fail"
+      ]
+    },
+    "expect": {
+      "ok": false
+    },
+    "kill": "K7"
+  },
+  {
+    "id": "D11-113",
+    "dp": "D11",
+    "severity": "Critical",
+    "kind": "sender",
+    "title": "DKIM from another domain does not count",
+    "input": {
+      "from": "squad_1@pg27.mesaschool.co",
+      "auth": [
+        "mx.google.com; dkim=pass header.i=@evil.example; spf=fail smtp.mailfrom=evil.example"
+      ]
+    },
+    "expect": {
+      "ok": false
+    },
+    "kill": "K7"
+  },
+  {
+    "id": "D11-114",
+    "dp": "D11",
+    "severity": "Critical",
+    "kind": "sender",
+    "title": "SPF alone is enough",
+    "input": {
+      "from": "squad_1@pg27.mesaschool.co",
+      "auth": [
+        "mx.google.com; dkim=none; spf=pass smtp.mailfrom=squad_1@pg27.mesaschool.co"
+      ]
+    },
+    "expect": {
+      "ok": true
+    },
+    "kill": "K7"
+  },
+  {
+    "id": "D11-115",
+    "dp": "D11",
+    "severity": "Critical",
+    "kind": "sender",
+    "title": "DKIM alone is enough",
+    "input": {
+      "from": "squad_1@pg27.mesaschool.co",
+      "auth": [
+        "mx.google.com; dkim=pass header.i=@pg27.mesaschool.co; spf=fail smtp.mailfrom=x@y.z"
+      ]
+    },
+    "expect": {
+      "ok": true
+    },
+    "kill": "K7"
+  },
+  {
+    "id": "D11-116",
+    "dp": "D11",
+    "severity": "Critical",
+    "kind": "sender",
+    "title": "no authentication header is quarantined",
+    "input": {
+      "from": "squad_1@pg27.mesaschool.co",
+      "auth": []
+    },
+    "expect": {
+      "ok": false
+    },
+    "kill": "K7"
+  },
+  {
+    "id": "D11-117",
+    "dp": "D11",
+    "severity": "Critical",
+    "kind": "sender",
+    "title": "display-name spoof with another address is quarantined",
+    "input": {
+      "from": "squad_1@pg27.mesaschool.co <attacker@evil.example>",
+      "auth": [
+        "mx.google.com; dkim=pass header.i=@evil.example"
+      ]
+    },
+    "expect": {
+      "ok": false
+    },
+    "kill": "K7"
+  }
+]

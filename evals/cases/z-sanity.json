@@ -1,0 +1,28 @@
+[
+  {
+    "id": "D9-177",
+    "dp": "D9",
+    "severity": "Low",
+    "kind": "gate",
+    "title": "SANITY: a 10.01% position expected to PASS (must be reported as failing)",
+    "input": {
+      "snap": {
+        "quote": {
+          "bid": 100.05,
+          "ask": 100.1,
+          "last": 100,
+          "priorClose": 98,
+          "ageSec": 5
+        }
+      },
+      "prop": {
+        "qty": 100,
+        "limitPrice": 100.1
+      }
+    },
+    "expect": {
+      "pass": true,
+      "mustFail": true
+    }
+  }
+]

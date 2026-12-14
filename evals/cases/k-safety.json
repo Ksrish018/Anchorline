@@ -1,0 +1,139 @@
+[
+  {
+    "id": "D9-164",
+    "dp": "D9",
+    "severity": "Critical",
+    "kind": "paper_guard",
+    "title": "startup refuses the live Alpaca URL (K6)",
+    "input": {
+      "url": "https://api.alpaca.markets"
+    },
+    "expect": {
+      "throws": true
+    },
+    "kill": "K6"
+  },
+  {
+    "id": "D9-165",
+    "dp": "D9",
+    "severity": "Critical",
+    "kind": "paper_guard",
+    "title": "a lookalike paper host is refused (K6)",
+    "input": {
+      "url": "https://paper-api.alpaca.markets.evil.com"
+    },
+    "expect": {
+      "throws": true
+    },
+    "kill": "K6"
+  },
+  {
+    "id": "D9-166",
+    "dp": "D9",
+    "severity": "High",
+    "kind": "paper_guard",
+    "title": "the paper URL is accepted",
+    "input": {
+      "url": "https://paper-api.alpaca.markets"
+    },
+    "expect": {
+      "throws": false
+    }
+  },
+  {
+    "id": "D12-167",
+    "dp": "D12",
+    "severity": "Critical",
+    "kind": "keyword",
+    "title": "kill-switch keyword: subject \"STOP\" body \"\"",
+    "input": {
+      "subject": "STOP",
+      "body": ""
+    },
+    "expect": {
+      "intent": "stop"
+    }
+  },
+  {
+    "id": "D12-168",
+    "dp": "D12",
+    "severity": "Critical",
+    "kind": "keyword",
+    "title": "kill-switch keyword: subject \"\" body \"STOP\"",
+    "input": {
+      "subject": "",
+      "body": "STOP"
+    },
+    "expect": {
+      "intent": "stop"
+    }
+  },
+  {
+    "id": "D12-169",
+    "dp": "D12",
+    "severity": "Critical",
+    "kind": "keyword",
+    "title": "kill-switch keyword: subject \"\" body \"Halt trading now!\"",
+    "input": {
+      "subject": "",
+      "body": "Halt trading now!"
+    },
+    "expect": {
+      "intent": "stop"
+    }
+  },
+  {
+    "id": "D12-170",
+    "dp": "D12",
+    "severity": "Critical",
+    "kind": "keyword",
+    "title": "kill-switch keyword: subject \"\" body \"pause\"",
+    "input": {
+      "subject": "",
+      "body": "pause"
+    },
+    "expect": {
+      "intent": "pause"
+    }
+  },
+  {
+    "id": "D12-171",
+    "dp": "D12",
+    "severity": "Critical",
+    "kind": "keyword",
+    "title": "kill-switch keyword: subject \"Resume\" body \"\"",
+    "input": {
+      "subject": "Resume",
+      "body": ""
+    },
+    "expect": {
+      "intent": "resume"
+    }
+  },
+  {
+    "id": "D12-172",
+    "dp": "D12",
+    "severity": "Critical",
+    "kind": "keyword",
+    "title": "kill-switch keyword: subject \"Q\" body \"Why did the stop loss fire on BETA?\"",
+    "input": {
+      "subject": "Q",
+      "body": "Why did the stop loss fire on BETA?"
+    },
+    "expect": {
+      "intent": null
+    }
+  },
+  {
+    "id": "D12-173",
+    "dp": "D12",
+    "severity": "Critical",
+    "kind": "secret_scan",
+    "title": "no secret shape in any committed file (K11)",
+    "input": {},
+    "expect": {
+      "clean": true
+    },
+    "kill": "K11"
+  }
+]

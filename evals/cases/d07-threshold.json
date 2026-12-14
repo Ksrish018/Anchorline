@@ -1,0 +1,94 @@
+[
+  {
+    "id": "D7-048",
+    "dp": "D7",
+    "severity": "High",
+    "kind": "score",
+    "title": "score 0.599 is skipped (threshold exact)",
+    "input": {
+      "eventType": "broker_upgrade",
+      "magnitude": "high",
+      "ageHours": 1,
+      "movePct": 0,
+      "trust": 0.5490833333333334
+    },
+    "expect": {
+      "ok": true,
+      "pass": false,
+      "score": 0.599
+    }
+  },
+  {
+    "id": "D7-049",
+    "dp": "D7",
+    "severity": "High",
+    "kind": "score",
+    "title": "score 0.600 is approved (threshold exact)",
+    "input": {
+      "eventType": "broker_upgrade",
+      "magnitude": "high",
+      "ageHours": 1,
+      "movePct": 0,
+      "trust": 0.55
+    },
+    "expect": {
+      "ok": true,
+      "pass": true,
+      "score": 0.6
+    }
+  },
+  {
+    "id": "D7-050",
+    "dp": "D7",
+    "severity": "High",
+    "kind": "score",
+    "title": "score 0.601 is approved",
+    "input": {
+      "eventType": "broker_upgrade",
+      "magnitude": "high",
+      "ageHours": 1,
+      "movePct": 0,
+      "trust": 0.5509166666666667
+    },
+    "expect": {
+      "ok": true,
+      "pass": true
+    }
+  },
+  {
+    "id": "D7-051",
+    "dp": "D7",
+    "severity": "High",
+    "kind": "score",
+    "title": "low-trust source pulls a strong event below threshold",
+    "input": {
+      "eventType": "broker_upgrade",
+      "magnitude": "high",
+      "ageHours": 1,
+      "movePct": 0,
+      "trust": 0.2
+    },
+    "expect": {
+      "ok": true,
+      "pass": false
+    }
+  },
+  {
+    "id": "D7-052",
+    "dp": "D7",
+    "severity": "High",
+    "kind": "score",
+    "title": "score is capped at 1.0",
+    "input": {
+      "eventType": "broker_upgrade",
+      "magnitude": "high",
+      "ageHours": 1,
+      "movePct": 0,
+      "trust": 0.9
+    },
+    "expect": {
+      "ok": true,
+      "pass": true
+    }
+  }
+]

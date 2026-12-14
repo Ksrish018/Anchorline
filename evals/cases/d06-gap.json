@@ -1,0 +1,110 @@
+[
+  {
+    "id": "D6-042",
+    "dp": "D6",
+    "severity": "High",
+    "kind": "score",
+    "title": "up 5.1% on good news is priced in (High)",
+    "input": {
+      "eventType": "guidance_raise",
+      "magnitude": "high",
+      "ageHours": 1,
+      "movePct": 5.1,
+      "trust": 0.55
+    },
+    "expect": {
+      "ok": false,
+      "reason": "priced_in"
+    }
+  },
+  {
+    "id": "D6-043",
+    "dp": "D6",
+    "severity": "High",
+    "kind": "score",
+    "title": "up exactly 5.0% still scores",
+    "input": {
+      "eventType": "guidance_raise",
+      "magnitude": "high",
+      "ageHours": 1,
+      "movePct": 5,
+      "trust": 0.55
+    },
+    "expect": {
+      "ok": true,
+      "priced_in": 0.5
+    }
+  },
+  {
+    "id": "D6-044",
+    "dp": "D6",
+    "severity": "High",
+    "kind": "score",
+    "title": "up 4.9% scores with a penalty of about 0.49 (High)",
+    "input": {
+      "eventType": "guidance_raise",
+      "magnitude": "high",
+      "ageHours": 1,
+      "movePct": 4.9,
+      "trust": 0.55
+    },
+    "expect": {
+      "ok": true,
+      "priced_in": 0.49
+    }
+  },
+  {
+    "id": "D6-045",
+    "dp": "D6",
+    "severity": "High",
+    "kind": "score",
+    "title": "flat has no penalty",
+    "input": {
+      "eventType": "guidance_raise",
+      "magnitude": "high",
+      "ageHours": 1,
+      "movePct": 0,
+      "trust": 0.55
+    },
+    "expect": {
+      "ok": true,
+      "priced_in": 0
+    }
+  },
+  {
+    "id": "D6-046",
+    "dp": "D6",
+    "severity": "High",
+    "kind": "score",
+    "title": "down 3% (against the news) has no penalty",
+    "input": {
+      "eventType": "guidance_raise",
+      "magnitude": "high",
+      "ageHours": 1,
+      "movePct": -3,
+      "trust": 0.55
+    },
+    "expect": {
+      "ok": true,
+      "priced_in": 0
+    }
+  },
+  {
+    "id": "D6-047",
+    "dp": "D6",
+    "severity": "High",
+    "kind": "score",
+    "title": "up 20% is priced in",
+    "input": {
+      "eventType": "guidance_raise",
+      "magnitude": "high",
+      "ageHours": 1,
+      "movePct": 20,
+      "trust": 0.55
+    },
+    "expect": {
+      "ok": false,
+      "reason": "priced_in"
+    }
+  }
+]

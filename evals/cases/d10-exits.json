@@ -1,0 +1,154 @@
+[
+  {
+    "id": "D10-100",
+    "dp": "D10",
+    "severity": "Critical",
+    "kind": "exits",
+    "title": "entry Monday; Wednesday 15:50 ET arrives: time exit",
+    "input": {
+      "now": "2026-12-16T20:50:00Z",
+      "exitBy": "2026-12-16T20:50:00Z"
+    },
+    "expect": {
+      "reason": "time_exit"
+    },
+    "kill": "K5"
+  },
+  {
+    "id": "D10-101",
+    "dp": "D10",
+    "severity": "High",
+    "kind": "exits",
+    "title": "Wednesday 15:49 ET: no exit yet",
+    "input": {
+      "now": "2026-12-16T20:49:00Z",
+      "exitBy": "2026-12-16T20:50:00Z"
+    },
+    "expect": {
+      "none": true
+    },
+    "kill": "K5"
+  },
+  {
+    "id": "D10-102",
+    "dp": "D10",
+    "severity": "Critical",
+    "kind": "exits",
+    "title": "last day 15:50 ET: window_end flatten",
+    "input": {
+      "now": "2026-12-18T20:50:00Z",
+      "exitBy": "2026-12-18T20:50:00Z",
+      "lastDay": true
+    },
+    "expect": {
+      "reason": "window_end"
+    },
+    "kill": "K5"
+  },
+  {
+    "id": "D10-103",
+    "dp": "D10",
+    "severity": "High",
+    "kind": "exits",
+    "title": "exit-only news on a held stock closes it (R9)",
+    "input": {
+      "now": "2026-12-15T16:00:00Z",
+      "exitBy": "2026-12-17T20:50:00Z",
+      "trigger": true
+    },
+    "expect": {
+      "reason": "exit_trigger"
+    },
+    "kill": "K5"
+  },
+  {
+    "id": "D10-104",
+    "dp": "D10",
+    "severity": "Critical",
+    "kind": "exits",
+    "title": "position drifts to 10.5%: trimmed back to 8% (R4)",
+    "input": {
+      "now": "2026-12-15T16:00:00Z",
+      "exitBy": "2026-12-17T20:50:00Z",
+      "marketValue": 10500,
+      "price": 105,
+      "qty": 100
+    },
+    "expect": {
+      "kind": "trim",
+      "qty": 24
+    },
+    "kill": "K1"
+  },
+  {
+    "id": "D10-105",
+    "dp": "D10",
+    "severity": "High",
+    "kind": "exits",
+    "title": "position at 9.9%: no trim",
+    "input": {
+      "now": "2026-12-15T16:00:00Z",
+      "exitBy": "2026-12-17T20:50:00Z",
+      "marketValue": 9900,
+      "price": 99,
+      "qty": 100
+    },
+    "expect": {
+      "none": true
+    },
+    "kill": "K5"
+  },
+  {
+    "id": "D10-106",
+    "dp": "D10",
+    "severity": "High",
+    "kind": "exits",
+    "title": "blocked after a rule change: closed (R23)",
+    "input": {
+      "now": "2026-12-15T16:00:00Z",
+      "exitBy": "2026-12-17T20:50:00Z",
+      "rules": {
+        "blocked_symbols": [
+          "ACME"
+        ]
+      }
+    },
+    "expect": {
+      "reason": "rule_change"
+    },
+    "kill": "K5"
+  },
+  {
+    "id": "D10-107",
+    "dp": "D10",
+    "severity": "High",
+    "kind": "exits",
+    "title": "exit-by on an early-close day is 10 minutes before the close",
+    "input": {
+      "exitByFor": {
+        "entry": "2026-12-14",
+        "earlyClose": "13:00"
+      }
+    },
+    "expect": {
+      "exitBy": "2026-12-16T17:50:00Z"
+    },
+    "kill": "K5"
+  },
+  {
+    "id": "D10-108",
+    "dp": "D10",
+    "severity": "Critical",
+    "kind": "exits",
+    "title": "exit-by never passes the window's last day",
+    "input": {
+      "exitByFor": {
+        "entry": "2026-12-17"
+      }
+    },
+    "expect": {
+      "exitBy": "2026-12-18T20:50:00Z"
+    },
+    "kill": "K5"
+  }
+]

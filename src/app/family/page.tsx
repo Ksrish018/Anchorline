@@ -1,4 +1,4 @@
-import { family, schemaFrom } from "@/lib/views/data";
+import { family, overview, schemaFrom } from "@/lib/views/data";
 import { DemoRibbon, money } from "@/components/ui";
 import { ValueChart } from "@/components/charts";
 
@@ -11,7 +11,7 @@ const signed = (x: number | null, d = 1) => (x === null ? "n/a" : `${x >= 0 ? "u
 /** Family 07 client portal (PRD §10): phone first, plain words, "Is our money safe?" above the fold. Sample family only. */
 export default async function Family({ searchParams }: { searchParams: Promise<{ demo?: string }> }) {
   const schema = schemaFrom(await searchParams);
-  const f = await family(schema, "F07");
+  const [f, o] = await Promise.all([family(schema, "F07"), overview(schema)]);
   const r = f.rules;
   const nameOf = (t: { headline: string }) => t.headline.replace(/:.*$/, "");
   return (
@@ -37,18 +37,24 @@ export default async function Family({ searchParams }: { searchParams: Promise<{
         )}
 
         <section className="mt-6 rounded-[10px] border border-line bg-surface p-4">
-          <h2 className="text-[16px] font-semibold">Your share&apos;s value</h2>
+          <h2 className="text-[16px] font-semibold">Has your share grown more than the US market?</h2>
           <ValueChart data={f.series} start={f.series[0]?.value ?? f.value} label="Your share" height={200} />
         </section>
 
         <section className="mt-6 rounded-[10px] border border-line bg-surface p-4">
           <h2 className="text-[16px] font-semibold">How your money is protected</h2>
-          <ul className="mt-2 space-y-2 text-[15px] leading-relaxed">
-            <li>✓ No single company is ever more than {r.max_position_pct}% of the portfolio.</li>
-            <li>✓ At least {r.cash_floor_pct}% is always kept in cash, and the account never borrows.</li>
-            <li>✓ Every purchase is sold within 3 trading days, with an automatic stop if it falls {r.stop_pct}%.</li>
-            <li>✓ If the whole portfolio falls {r.pause_line_pct}%, new purchases stop; at {r.halt_line_pct}% everything is sold automatically.</li>
-            <li>✓ Every purchase is linked to a specific, public news report that our investment head can check.</li>
+          <ul className="mt-3 divide-y divide-line text-[15px] leading-relaxed">
+            {[
+              [`No single company is ever more than ${r.max_position_pct}% of the portfolio.`, `Today the largest is ${o.largestPct.toFixed(1)}%.`],
+              [`At least ${r.cash_floor_pct}% is always kept in cash, and the account never borrows.`, `Today ${o.cashPct.toFixed(0)}% is in cash.`],
+              [`Every purchase is sold within 3 trading days, with an automatic stop if it falls ${r.stop_pct}%.`, `${o.open} holding${o.open === 1 ? "" : "s"} open now.`],
+              [`If the whole portfolio falls ${r.pause_line_pct}%, new purchases stop; at ${r.halt_line_pct}% everything is sold.`, `Today it is ${o.drawdownPct === 0 ? "not down at all" : `down ${Math.abs(o.drawdownPct).toFixed(2)}%`}.`],
+              ["Every purchase is linked to one public news report that our investment head can check.", `${o.completed} purchase${o.completed === 1 ? "" : "s"} completed so far.`],
+            ].map(([rule, now]) => (
+              <li key={rule} className="py-2">
+                <span>{rule}</span> <span className="font-semibold">{now}</span>
+              </li>
+            ))}
           </ul>
         </section>
 
